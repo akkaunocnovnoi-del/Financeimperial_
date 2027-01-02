@@ -104,10 +104,10 @@ window.addEventListener("error",e=>{const p=document.querySelector("#start .card
 const host=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb5c5);scene.fog=new THREE.Fog(0x9eb5c5,42,155);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,220);camera.position.set(0,1.7,8);
 const weapon=new THREE.Group();const rifleModel=new THREE.Group(),pistolModel=new THREE.Group();weapon.add(rifleModel,pistolModel);
-const metal=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.78,roughness:.27});
-const darkMetal=new THREE.MeshStandardMaterial({color:0x111820,metalness:.55,roughness:.4});
-const polymer=new THREE.MeshStandardMaterial({color:0x242b2e,roughness:.82});
-const detail=new THREE.MeshStandardMaterial({color:0x78838a,metalness:.7,roughness:.3});
+const metal=new THREE.MeshStandardMaterial({color:0x48545a,metalness:.72,roughness:.3});
+const darkMetal=new THREE.MeshStandardMaterial({color:0x202a2d,metalness:.5,roughness:.43});
+const polymer=new THREE.MeshStandardMaterial({color:0x41483b,roughness:.9});
+const detail=new THREE.MeshStandardMaterial({color:0x9aa4a2,metalness:.72,roughness:.28});
 function part(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;parent.add(m);return m}
 // Detailed low-poly rifle: receiver, handguard, barrel, stock, grip, magazine, rails and sights.
 part(rifleModel,new THREE.BoxGeometry(.23,.19,.53),metal,0,0,-.04);
@@ -137,6 +137,22 @@ part(rifleModel,new THREE.BoxGeometry(.035,.22,.035),detail,-.105,-.01,.22,.08);
 part(rifleModel,new THREE.BoxGeometry(.035,.22,.035),detail,.105,-.01,.22,-.08);
 for(let i=0;i<5;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,.09,-.55);
 for(let i=0;i<4;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,-.07,-.55);
+// Extra rifle craftsmanship: side receiver plates, controls, muzzle device and stock pad.
+const olivePoly=new THREE.MeshStandardMaterial({color:0x596047,roughness:.92});
+part(rifleModel,new THREE.BoxGeometry(.035,.12,.34),olivePoly,-.124,-.005,-.05);
+part(rifleModel,new THREE.BoxGeometry(.035,.12,.34),darkMetal,.124,-.005,-.05);
+part(rifleModel,new THREE.BoxGeometry(.045,.07,.11),detail,-.15,.025,.13);
+part(rifleModel,new THREE.BoxGeometry(.045,.07,.11),darkMetal,.15,.025,.13);
+part(rifleModel,new THREE.BoxGeometry(.055,.1,.13),olivePoly,0,-.17,.77,-.12);
+part(rifleModel,new THREE.BoxGeometry(.21,.22,.055),darkMetal,0,-.005,1.22);
+part(rifleModel,new THREE.BoxGeometry(.19,.035,.08),detail,0,.08,-.99);
+part(rifleModel,new THREE.CylinderGeometry(.065,.052,.11,10),darkMetal,0,.015,-1.035,Math.PI/2);
+part(rifleModel,new THREE.BoxGeometry(.055,.11,.08),detail,-.15,-.035,-.16);
+part(rifleModel,new THREE.BoxGeometry(.055,.11,.08),detail,.15,-.035,-.16);
+for(let i=0;i<5;i++){
+ part(rifleModel,new THREE.CylinderGeometry(.012,.012,.012,8),detail,-.145,-.045,-.17+i*.055,0,0,Math.PI/2);
+ part(rifleModel,new THREE.CylinderGeometry(.012,.012,.012,8),detail,.145,-.045,-.17+i*.055,0,0,Math.PI/2);
+}
 // Compact pistol with slide, frame, trigger guard and magazine.
 part(pistolModel,new THREE.BoxGeometry(.19,.14,.52),metal,0,.04,-.22);
 part(pistolModel,new THREE.BoxGeometry(.16,.1,.39),detail,0,.13,-.25);
@@ -155,8 +171,8 @@ muzzle.rotation.x=-Math.PI/2;muzzle.position.set(0,.015,-.99);muzzle.visible=fal
 const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy(muzzle.position);weapon.add(muzzleLight);
 weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);
 // First-person arms and gloves, attached to the viewmodel so they follow the camera.
-const sleeveMat=new THREE.MeshStandardMaterial({color:0x343f3b,roughness:.96});
-const gloveMat=new THREE.MeshStandardMaterial({color:0x111719,roughness:.88});
+const sleeveMat=new THREE.MeshStandardMaterial({color:0x596047,roughness:.98});
+const gloveMat=new THREE.MeshStandardMaterial({color:0x242c2b,roughness:.94});
 const cuffMat=new THREE.MeshStandardMaterial({color:0x56604d,roughness:.92});
 part(weapon,new THREE.CylinderGeometry(.095,.13,.55,10),sleeveMat,-.2,-.37,.08,-.9,0,.18);
 part(weapon,new THREE.CylinderGeometry(.095,.13,.51,10),sleeveMat,.29,-.39,.18,-.95,0,-.16);
