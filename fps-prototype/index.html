@@ -47,7 +47,7 @@ weaponPart(new THREE.BoxGeometry(.2,.045,.12),weaponMat,0,.105,-.08);
 const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xffdf70}));
 muzzle.position.set(0,.015,-.86);muzzle.visible=false;weapon.add(muzzle);
 const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy(muzzle.position);weapon.add(muzzleLight);
-weapon.position.set(.32,-.28,-.58);camera.add(weapon);
+weapon.position.set(.32,-.28,-.58);camera.add(weapon);scene.add(camera);
 let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,8);sun.castShadow=true;scene.add(sun);
