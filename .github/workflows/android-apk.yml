@@ -1,0 +1,59 @@
+name: Build Hasteg Tactical APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'fps-prototype/index.html'
+      - 'android/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Package current game into Android app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp fps-prototype/index.html android/app/src/main/assets/index.html
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: Hasteg Tactical Android build ${{ github.run_number }}
+          body: |
+            Automatically built Android APK for the current Hasteg Tactical game.
+            This is a debug-signed APK for direct testing.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
