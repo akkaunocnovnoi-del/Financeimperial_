@@ -52,7 +52,7 @@ button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:
 <div id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas><div id="map-label">ТАКТИЧЕСКАЯ КАРТА</div></div>
 <div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
 <div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div>
-<div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Тактический полигон. Противники патрулируют сектор, ищут линию обзора и открывают ответный огонь. Используй укрытия и следи за здоровьем.</p><div class="feature"><div><b>БОЙ</b>3 противника с маршрутами и оружием</div><div><b>ПОЛИГОН</b>Здания, ящики и укрытия</div><div><b>УПРАВЛЕНИЕ</b>Слева движение, справа обзор</div><div><b>ЦЕЛЬ</b>Набрать очки за попадания</div></div><p><b>Подсказка:</b> зажимай «ОГОНЬ» для очереди, R — перезарядка, кнопки снизу — смена оружия.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
+<div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Тактический полигон. Противники патрулируют сектор, ищут линию обзора и открывают ответный огонь. Используй укрытия и следи за здоровьем.</p><div class="feature"><div><b>БОЙ</b>5 противников с маршрутами и оружием</div><div><b>ПОЛИГОН</b>Здания, ящики и укрытия</div><div><b>УПРАВЛЕНИЕ</b>Слева движение, справа обзор</div><div><b>ЦЕЛЬ</b>Набрать очки за попадания</div></div><p><b>Подсказка:</b> зажимай «ОГОНЬ» для очереди, R — перезарядка, кнопки снизу — смена оружия.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js" onerror="document.querySelector('#start .card p').textContent='Не удалось загрузить игровой движок. Проверьте подключение к интернету и обновите страницу.'"></script>
 <script>
 window.addEventListener("error",e=>{const p=document.querySelector("#start .card p");if(p&&e.message)p.textContent="Ошибка запуска: "+e.message});
@@ -107,6 +107,13 @@ function makeTexture(base,lines,grit=90){const cv=document.createElement('canvas
 const concreteTex=makeTexture('#777d7c',[['#565e5e55',2,62],['#a2a5a055',1,128],['#565e5e55',2,194]]);
 const brickTex=makeTexture('#805f50',[['#4d3e3855',3,50],['#4d3e3855',3,100],['#4d3e3855',3,150],['#4d3e3855',3,200]]);
 const metalTex=makeTexture('#46535a',[['#a5b0b455',3,35],['#18212877',2,90],['#a5b0b455',2,160],['#18212877',2,220]]);
+// Optional external texture assets; procedural textures remain as offline fallback.
+const assetLoader=new THREE.TextureLoader();
+function loadSurfaceAsset(url,target,repeatX=1,repeatY=1){
+ assetLoader.load(url,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());target.image=t.image;target.needsUpdate=true},undefined,()=>{});
+}
+loadSurfaceAsset('https://threejs.org/examples/textures/terrain/grasslight-big.jpg',groundTex,8,8);
+loadSurfaceAsset('https://threejs.org/examples/textures/brick_diffuse.jpg',brickTex,2,2);
 function texturedBox(x,y,z,w,h,d,texture,color=0xffffff){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.92}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function solidBox(x,y,z,w,h,d,color,rough=.85){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.12}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 // Perimeter wall with a contrasting top cap.
@@ -142,6 +149,35 @@ function coverWall(x,z,w=3.2){addCollider(x,z,w,.72);texturedBox(x,.62,z,w,1.24,
 coverWall(-3.2,-4.2,3.2);coverWall(3.2,-4.2,3.2);
 // Environmental dressing: perimeter trees, drums, sandbag nests, lamps and service barriers.
 const foliageMat=new THREE.MeshStandardMaterial({color:0x344b36,roughness:1});
+// Additional industrial map assets: containers, watch posts, cable reels and route signs.
+function container(x,z,w=4.6,d=2.2){
+ addCollider(x,z,w,d);texturedBox(x,1.25,z,w,2.5,d,metalTex);
+ for(let i=0;i<9;i++)solidBox(x-w/2+.28+i*(w-.56)/8,1.25,z+d/2+.035,.055,2.35,.07,0x26343b);
+ solidBox(x,2.53,z,w+.08,.12,d+.08,0x68777d);
+}
+function watchPost(x,z){
+ addCollider(x,z,1.8,1.8);solidBox(x,1.65,z,1.55,3.3,1.55,0x3c484e);
+ for(const side of [-1,1])solidBox(x+side*.82,3.3,z,.12,.12,1.7,0xd1a64c);
+ solidBox(x,3.42,z,2.15,.18,2.15,0x26333a);
+ const beacon=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshStandardMaterial({color:0xff625d,emissive:0x8c1f1b,emissiveIntensity:1.2}));
+ beacon.position.set(x,3.65,z);scene.add(beacon);
+}
+function cableReel(x,z){
+ const drumBody=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.62,12),new THREE.MeshStandardMaterial({color:0x765638,roughness:1}));
+ drumBody.rotation.z=Math.PI/2;drumBody.position.set(x,.55,z);drumBody.castShadow=true;scene.add(drumBody);
+ for(const side of [-1,1]){const disc=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.12,12),new THREE.MeshStandardMaterial({color:0x4b3829,roughness:1}));disc.rotation.z=Math.PI/2;disc.position.set(x+side*.36,.55,z);disc.castShadow=true;scene.add(disc)}
+ addCollider(x,z,1.5,1.5);
+}
+function routeSign(x,z,color=0xd6ff3f){
+ solidBox(x,1.15,z,.12,2.3,.12,0x303b40);
+ solidBox(x,2.12,z,.95,.48,.12,0x202c32);
+ solidBox(x,2.12,z-.075,.72,.07,.025,color);
+}
+container(-10,-8);container(10,-8);
+watchPost(-13,-3);watchPost(13,-3);
+cableReel(-8,-22);cableReel(8,-22);
+routeSign(-2,-25);routeSign(2,-25,0xffc15a);
+
 const barkMat=new THREE.MeshStandardMaterial({color:0x594637,roughness:1});
 function tree(x,z,scale=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*scale,.2*scale,1.8*scale,7),barkMat);trunk.position.set(x,.9*scale,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.16)*scale,1.8*scale,7),foliageMat);crown.position.set(x,(2.0+i*.62)*scale,z);crown.castShadow=true;scene.add(crown)}addCollider(x,z,.65*scale,.65*scale)}
 function drum(x,z,steel=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.9,14),new THREE.MeshStandardMaterial({map:steel?metalTex:brickTex,color:0xffffff,metalness:steel?.55:.05,roughness:.72}));m.position.set(x,.45,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);for(const y of [.2,.7]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.385,.035,6,14),new THREE.MeshStandardMaterial({color:steel?0x182329:0x3e3029,metalness:.45}));ring.rotation.x=Math.PI/2;ring.position.set(x,y,z);scene.add(ring)}addCollider(x,z,.8,.8)}
@@ -204,30 +240,35 @@ function makeBot(x,z,phase,route){
 makeBot(-4,-12,0,botRoutes[0]);makeBot(0,-13,1,botRoutes[1]);makeBot(4,-12,2,botRoutes[2]);makeBot(-7,-12,3,botRoutes[3]);makeBot(7,-12,4,botRoutes[4]);
 function updateHealth(){const el=document.querySelector('#health');el.textContent='HP '+Math.max(0,Math.ceil(playerHP));el.classList.toggle('low',playerHP<30)}
 function clearLine(a,b){const dx=b.x-a.x,dz=b.z-a.z,dist=Math.hypot(dx,dz),steps=Math.ceil(dist/.22);for(let i=1;i<steps;i++){const k=i/steps;if(blocked(a.x+dx*k,a.z+dz*k,.12))return false}return true}
-function damagePlayer(amount){const now=performance.now()/1000;if(now-lastBotDamage<.42||!started)return;lastBotDamage=now;playerHP=Math.max(0,playerHP-amount);updateHealth();message.textContent='ПОПАДАНИЕ!';message.style.color='#ff625d';setTimeout(()=>{if(message.textContent==='ПОПАДАНИЕ!'){message.textContent='';message.style.color=''}},350);if(playerHP<=0)endRound(true)}
+function damagePlayer(amount){const now=performance.now()/1000;if(now-lastBotDamage<.12||!started)return;lastBotDamage=now;playerHP=Math.max(0,playerHP-amount);updateHealth();message.textContent='ПОПАДАНИЕ!';message.style.color='#ff625d';setTimeout(()=>{if(message.textContent==='ПОПАДАНИЕ!'){message.textContent='';message.style.color=''}},350);if(playerHP<=0)endRound(true)}
 function botFire(b){
  b.muzzle.visible=true;b.light.intensity=5;b.flash=.12;
  const start=new THREE.Vector3();b.muzzle.getWorldPosition(start);
- const aim=camera.position.clone();aim.y-=.35;
+ const aim=camera.position.clone();aim.y+=((Math.random()-.5)*.8)-.35;aim.x+=(Math.random()-.5)*.85;aim.z+=(Math.random()-.5)*.85;
  const dir=aim.sub(start).normalize();
  const orb=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),new THREE.MeshBasicMaterial({color:0xffa83b}));orb.position.copy(start);scene.add(orb);
  const glow=new THREE.PointLight(0xff8a25,1.5,2.4);orb.add(glow);
  const tailGeo=new THREE.BufferGeometry().setFromPoints([start,start.clone().addScaledVector(dir,-.48)]);
  const tail=new THREE.Line(tailGeo,new THREE.LineBasicMaterial({color:0xffd18a,transparent:true,opacity:.9,depthTest:false}));scene.add(tail);
- enemyProjectiles.push({mesh:orb,tail,tailGeo,dir,speed:13+Math.random()*2,life:2,damage:6});
+ enemyProjectiles.push({mesh:orb,tail,tailGeo,dir,speed:9.5+Math.random()*1.5,life:2.8,damage:7});
 }
-function updateEnemyProjectiles(dt){for(let i=enemyProjectiles.length-1;i>=0;i--){const p=enemyProjectiles[i];const old=p.mesh.position.clone();const step=p.speed*dt;p.mesh.position.addScaledVector(p.dir,step);p.life-=dt;const dist=p.mesh.position.distanceTo(camera.position);const blockedPath=blocked(p.mesh.position.x,p.mesh.position.z,.13);const hit=dist<.82&&Math.abs(p.mesh.position.y-camera.position.y)<.9;if(hit){damagePlayer(p.damage);p.life=-1}if(blockedPath||p.life<=0){scene.remove(p.mesh);scene.remove(p.tail);p.mesh.geometry.dispose();p.mesh.material.dispose();p.tailGeo.dispose();p.tail.material.dispose();enemyProjectiles.splice(i,1);continue}p.tailGeo.setFromPoints([p.mesh.position,old]);p.tailGeo.attributes.position.needsUpdate=true}}
+function updateEnemyProjectiles(dt){for(let i=enemyProjectiles.length-1;i>=0;i--){const p=enemyProjectiles[i];const old=p.mesh.position.clone();const step=p.speed*dt;p.mesh.position.addScaledVector(p.dir,step);p.life-=dt;const dist=p.mesh.position.distanceTo(camera.position);const blockedPath=blocked(p.mesh.position.x,p.mesh.position.z,.13);const hit=dist<.92&&Math.abs(p.mesh.position.y-camera.position.y)<1.05;if(hit){damagePlayer(p.damage);p.life=-1}if(blockedPath||p.life<=0){scene.remove(p.mesh);scene.remove(p.tail);p.mesh.geometry.dispose();p.mesh.material.dispose();p.tailGeo.dispose();p.tail.material.dispose();enemyProjectiles.splice(i,1);continue}p.tailGeo.setFromPoints([p.mesh.position,old]);p.tailGeo.attributes.position.needsUpdate=true}}
 function moveBot(b,dt,time){
  const target=b.route[b.routeIndex],dx=target.x-b.g.position.x,dz=target.z-b.g.position.z,dist=Math.hypot(dx,dz);
  if(dist<.65){b.routeIndex=(b.routeIndex+1)%b.route.length;return}
  const vx=dx/(dist||1),vz=dz/(dist||1),step=1.45*dt;
  const nx=b.g.position.x+vx*step,nz=b.g.position.z+vz*step;
  let moved=false;
- if(!blocked(nx,b.g.position.z,.57)){b.g.position.x=nx;moved=true}
- if(!blocked(b.g.position.x,nz,.57)){b.g.position.z=nz;moved=true}
+ const botBlocked=(x,z)=>{
+  if(blocked(x,z,.58))return true;
+  for(const other of bots){if(other===b||!other.alive)continue;if(Math.hypot(x-other.g.position.x,z-other.g.position.z)<.92)return true}
+  return false;
+ };
+ if(!botBlocked(nx,b.g.position.z)){b.g.position.x=nx;moved=true}
+ if(!botBlocked(b.g.position.x,nz)){b.g.position.z=nz;moved=true}
  if(!moved){b.routeIndex=(b.routeIndex+1)%b.route.length}
  b.walk+=dt*(moved?8:2);
- b.limbs[0].rotation.x=Math.sin(b.walk)*.42;b.limbs[1].rotation.x=-Math.sin(b.walk)*.42;
+ b.limbs[0].rotation.x=Math.sin(b.walk)*.52;b.limbs[1].rotation.x=-Math.sin(b.walk)*.52;
  return moved;
 }
 function updateBots(dt,time){
@@ -273,6 +314,13 @@ document.querySelector('#rifle').addEventListener('click',()=>selectWeapon('rifl
 document.querySelector('#go').onclick=()=>{playerHP=100;updateHealth();lastBotDamage=0;for(let i=enemyProjectiles.length-1;i>=0;i--){const p=enemyProjectiles[i];scene.remove(p.mesh);scene.remove(p.tail);p.mesh.geometry.dispose();p.mesh.material.dispose();p.tailGeo.dispose();p.tail.material.dispose();enemyProjectiles.splice(i,1)}for(const b of bots){b.alive=true;b.hp=100;b.bar.scale.x=.98;b.g.visible=true;b.g.position.set(b.baseX,0,b.baseZ);b.routeIndex=0;b.nextShot=1.5+b.phase*.5}score=0;shotsFired=0;hitsCount=0;for(const name of Object.keys(weaponModes)){const w=weaponModes[name];w.ammo=w.mag;w.reserve=name==='rifle'?120:48}currentWeapon='rifle';ammo=weaponModes.rifle.ammo;reserve=weaponModes.rifle.reserve;rifleModel.visible=true;pistolModel.visible=false;document.querySelector('#rifle').classList.add('active');document.querySelector('#pistol').classList.remove('active');for(const t of targets){t.alive=true;t.g.visible=true;t.g.position.x=t.baseX}camera.position.set(0,1.7,8);yaw=0;pitch=0;camera.rotation.set(0,0,0);roundLeft=60;started=true;roundStartedAt=clock.elapsedTime;document.querySelector('#start').style.display='none';document.querySelector('#start h1').textContent='HASTEG TACTICAL';document.querySelectorAll('#start p')[0].textContent='Тактический полигон. Противники патрулируют сектор, ищут линию обзора и открывают ответный огонь.';document.querySelectorAll('#start p')[1].innerHTML='<b>Подсказка:</b> зажимай «ОГОНЬ» для очереди, R — перезарядка, кнопки снизу — смена оружия.';document.querySelector('#go').textContent='НАЧАТЬ ТРЕНИРОВКУ';document.querySelector('#round').textContent='ВРЕМЯ 01:00';hud();};
 function endRound(died=false){started=false;stopFire();const accuracy=shotsFired?Math.round(hitsCount/shotsFired*100):0;const panel=document.querySelector('#start');panel.style.display='flex';panel.querySelector('h1').textContent=died?'ТЫ ПРОИГРАЛ':'РАУНД ОКОНЧЕН';panel.querySelectorAll('p')[0].textContent='Очки: '+score+' · Попадания: '+hitsCount+' · Выстрелы: '+shotsFired+' · Точность: '+accuracy+'% · HP: '+Math.ceil(playerHP);panel.querySelectorAll('p')[1].textContent='Нажми кнопку ниже, чтобы начать заново.';document.querySelector('#go').textContent='ЕЩЁ РАУНД'}
 const mapCanvas=document.querySelector('#minimap'),mapCtx=mapCanvas.getContext('2d');let mapTick=0;function drawMinimap(time){if(time-mapTick<.12)return;mapTick=time;const c=mapCtx;c.clearRect(0,0,180,180);c.fillStyle='#18252b';c.fillRect(0,0,180,180);const mx=x=>8+(x+16)/32*164,mz=z=>8+(z+29)/39*164;c.strokeStyle='#71828a';c.lineWidth=1;c.strokeRect(7,7,166,166);c.fillStyle='#647078';c.fillRect(mx(-13.5),mz(-22),35,25);c.fillRect(mx(6.5),mz(-22),35,25);for(const q of [[-6,-6,1.7],[ -9,-10,1.35],[6,-6,1.7],[9,-10,1.35],[0,-23,1.5]]){c.fillStyle='#ad8a5e';c.fillRect(mx(q[0])-q[2]*2.5,mz(q[1])-q[2]*2.5,q[2]*5,q[2]*5)}for(const b of bots){if(!b.alive)continue;c.fillStyle='#ff625d';c.beginPath();c.arc(mx(b.g.position.x),mz(b.g.position.z),4.5,0,Math.PI*2);c.fill()}c.fillStyle='#d6ff3f';c.save();c.translate(mx(camera.position.x),mz(camera.position.z));c.rotate(-yaw);c.beginPath();c.moveTo(0,-7);c.lineTo(5,5);c.lineTo(-5,5);c.closePath();c.fill();c.restore()}
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);drawMinimap(clock.elapsedTime);if(started){roundLeft=Math.max(0,60-(clock.elapsedTime-roundStartedAt));document.querySelector('#round').textContent='ВРЕМЯ '+String(Math.floor(roundLeft/60)).padStart(2,'0')+':'+String(Math.floor(roundLeft%60)).padStart(2,'0');if(roundLeft<=0){endRound()}else{let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed,radius=.68;let nx=Math.max(-13.25,Math.min(13.25,camera.position.x+dx)),nz=Math.max(-27.2,Math.min(9.2,camera.position.z+dz));if(!blocked(nx,camera.position.z,radius))camera.position.x=nx;if(!blocked(camera.position.x,nz,radius))camera.position.z=nz;for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;updateBots(dt,clock.elapsedTime);updateEnemyProjectiles(dt);recoil=Math.max(0,recoil-dt*.42);weapon.position.z=-.62+recoil;weapon.rotation.x=-recoil*1.8;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}}renderer.render(scene,camera)}loop();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);drawMinimap(clock.elapsedTime);if(started){roundLeft=Math.max(0,60-(clock.elapsedTime-roundStartedAt));document.querySelector('#round').textContent='ВРЕМЯ '+String(Math.floor(roundLeft/60)).padStart(2,'0')+':'+String(Math.floor(roundLeft%60)).padStart(2,'0');if(roundLeft<=0){endRound()}else{let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed,radius=.68;let nx=Math.max(-13.25,Math.min(13.25,camera.position.x+dx)),nz=Math.max(-27.2,Math.min(9.2,camera.position.z+dz));
+const playerBotBlocked=(x,z)=>bots.some(b=>b.alive&&Math.hypot(x-b.g.position.x,z-b.g.position.z)<.92);
+if(!blocked(nx,camera.position.z,radius)&&!playerBotBlocked(nx,camera.position.z))camera.position.x=nx;
+if(!blocked(camera.position.x,nz,radius)&&!playerBotBlocked(camera.position.x,nz))camera.position.z=nz;for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;updateBots(dt,clock.elapsedTime);updateEnemyProjectiles(dt);recoil=Math.max(0,recoil-dt*.42);
+const moving=Math.min(1,Math.hypot(f,s));
+weapon.position.x=.34+Math.sin(clock.elapsedTime*8)*.012*moving;
+weapon.position.y=-.31+Math.abs(Math.sin(clock.elapsedTime*8))*.012*moving;
+weapon.position.z=-.62+recoil;weapon.rotation.x=-recoil*1.8+Math.sin(clock.elapsedTime*8)*.012*moving;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}}renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
