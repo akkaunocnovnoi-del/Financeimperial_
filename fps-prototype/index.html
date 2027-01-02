@@ -101,7 +101,8 @@ const metalTex=makeTexture('#46535a',[['#a5b0b455',3,35],['#18212877',2,90],['#a
 function texturedBox(x,y,z,w,h,d,texture,color=0xffffff){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.92}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function solidBox(x,y,z,w,h,d,color,rough=.85){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.12}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 // Perimeter wall with a contrasting top cap.
-const colliders=[];function addCollider(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2})}\nfunction blocked(px,pz,r){for(const c of colliders){const qx=Math.max(c.minX,Math.min(px,c.maxX)),qz=Math.max(c.minZ,Math.min(pz,c.maxZ));const ax=px-qx,az=pz-qz;if(ax*ax+az*az<r*r)return true}return false}texturedBox(0,1.5,-29,32,3,1,concreteTex);addCollider(0,-29,32,1);solidBox(0,3.05,-29,32.4,.12,1.2,0x3c474c);
+const colliders=[];function addCollider(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2})}
+function blocked(px,pz,r){for(const c of colliders){const qx=Math.max(c.minX,Math.min(px,c.maxX)),qz=Math.max(c.minZ,Math.min(pz,c.maxZ));const ax=px-qx,az=pz-qz;if(ax*ax+az*az<r*r)return true}return false}texturedBox(0,1.5,-29,32,3,1,concreteTex);addCollider(0,-29,32,1);solidBox(0,3.05,-29,32.4,.12,1.2,0x3c474c);
 texturedBox(-16,1.5,-14,1,3,30,concreteTex);texturedBox(16,1.5,-14,1,3,30,concreteTex);addCollider(-16,-14,1,30);addCollider(16,-14,1,30);
 // Two complete industrial buildings with front facades, doors, windows and pitched-looking roof caps.
 function building(x,z,brick=false){const tex=brick?brickTex:concreteTex;addCollider(x,z,7,6);
