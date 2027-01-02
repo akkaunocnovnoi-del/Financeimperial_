@@ -30,15 +30,19 @@ button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:
 #weapon-ui .sight{position:absolute;right:52%;bottom:61%;width:18%;height:13%;border:4px solid #26323b;border-bottom:0;border-radius:5px 5px 0 0}
 #weapon-ui.flash{filter:drop-shadow(0 0 16px #ffb52e);transform:translateY(7px) rotate(-2deg)}
 #weapon-ui.flash:after{content:"";position:absolute;right:76%;bottom:49%;width:38px;height:38px;background:#ffe17a;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%);filter:drop-shadow(0 0 12px #ff9e22)}
-@media(pointer:coarse){#weapon-ui{display:block}}
+#weapon-select{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:6;pointer-events:auto}
+#weapon-select button{padding:10px 14px;font-size:12px;background:#26333d;color:#eef4f7;border:1px solid #ffffff55;min-width:76px}
+#weapon-select button.active{background:#d6ff3f;color:#17200a;border-color:#d6ff3f}
+#round{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:4;background:#101820cc;border:1px solid #ffffff30;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;pointer-events:none}
+@media(pointer:coarse){#weapon-ui{display:block}#weapon-select{bottom:14px;left:50%;transform:translateX(-50%)}#weapon-select button{padding:9px 11px;min-width:70px}}
 
 @media(pointer:coarse){#mobile{display:block}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div></div><div id="cross"></div><div id="message"></div><div id="weapon-ui"><div class="stock"></div><div class="barrel"></div><div class="grip"></div><div class="sight"></div></div></div>
-<div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
+<div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div></div><div id="cross"></div><div id="message"></div><div id="round">ТРЕНИРОВКА · 01:00</div><div id="weapon-ui"><div class="stock"></div><div class="barrel"></div><div class="grip"></div><div class="sight"></div></div></div>
+<div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div><div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div></div>
 <div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Первый мобильный прототип. Тренировочная площадка, вид от первого лица, стрельба по движущимся мишеням.</p><p><b>Управление:</b> слева — движение, справа — обзор, кнопка «ОГОНЬ» — выстрел, R — перезарядка.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -69,11 +73,14 @@ box(0,1.4,-28,32,2.8,1,0x68747a);box(-16,1.4,-14,1,2.8,28,0x68747a);box(16,1.4,-
 for(let i=0;i<9;i++){box(-12+i*3,0.6,-23,1.1,1.2,.7,0x8c9a9e)}
 const targets=[];const colors=[0xd95c48,0xe2b84f,0x4b91c5,0x77aa70,0xb47bc4];
 for(let i=0;i<6;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,1.15,12),mat(colors[i%colors.length]));body.position.y=.85;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),mat(0xd8b18e));head.position.y=1.65;g.add(head);g.position.set(-10+i*4,0,-18-(i%2)*4);scene.add(g);targets.push({g,baseX:g.position.x,phase:i*1.3,alive:true})}
-let score=0,ammo=30,reserve=120,reloading=false,fireHeld=false,started=false,yaw=0,pitch=0,keys={};const stats=document.querySelector('#stats'),ammoEl=document.querySelector('#ammo'),message=document.querySelector('#message');
-function hud(){stats.textContent='Счёт '+score;ammoEl.textContent=ammo+' / '+reserve}
-function reload(){if(reloading||ammo===30||reserve<=0)return;reloading=true;message.textContent='ПЕРЕЗАРЯДКА';setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;reloading=false;message.textContent='';hud()},950)}
+let score=0,ammo=30,reserve=120,reloading=false,fireHeld=false,started=false,yaw=0,pitch=0,keys={};
+const weaponModes={rifle:{mag:30,ammo:30,reserve:120,delay:145},pistol:{mag:12,ammo:12,reserve:48,delay:260}};
+let currentWeapon='rifle',roundLeft=60;
+function selectWeapon(name){if(reloading||!weaponModes[name]||name===currentWeapon)return;weaponModes[currentWeapon].ammo=ammo;weaponModes[currentWeapon].reserve=reserve;currentWeapon=name;const w=weaponModes[name];ammo=w.ammo;reserve=w.reserve;document.querySelector('#rifle').classList.toggle('active',name==='rifle');document.querySelector('#pistol').classList.toggle('active',name==='pistol');hud();}const stats=document.querySelector('#stats'),ammoEl=document.querySelector('#ammo'),message=document.querySelector('#message');
+function hud(){stats.textContent='Счёт '+score;ammoEl.textContent=ammo+' / '+reserve+' · '+(currentWeapon==='rifle'?'ВИНТОВКА':'ПИСТОЛЕТ')}
+function reload(){const mag=weaponModes[currentWeapon].mag;if(reloading||ammo===mag||reserve<=0)return;reloading=true;message.textContent='ПЕРЕЗАРЯДКА';setTimeout(()=>{let n=Math.min(mag-ammo,reserve);ammo+=n;reserve-=n;weaponModes[currentWeapon].ammo=ammo;weaponModes[currentWeapon].reserve=reserve;reloading=false;message.textContent='';hud()},950)}
 const ray=new THREE.Raycaster();
-function shoot(){if(!started||reloading)return;if(ammo<=0){reload();return}ammo--;hud();const weaponUI=document.querySelector('#weapon-ui');weaponUI.classList.add('flash');setTimeout(()=>weaponUI.classList.remove('flash'),90);recoil=Math.min(.13,recoil+.075);muzzle.visible=true;muzzleLight.intensity=3.5;flashUntil=performance.now()+55;ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets.filter(t=>t.alive).flatMap(t=>t.g.children),false);if(hits.length){const obj=hits[0].object,t=targets.find(t=>t.g===obj.parent);if(t){t.alive=false;t.g.visible=false;score+=100;message.textContent='+100';setTimeout(()=>{message.textContent=''},400);hud();setTimeout(()=>{t.alive=true;t.g.visible=true;t.g.position.x=t.baseX},1200)}}}
+function shoot(){if(!started||reloading)return;if(ammo<=0){reload();return}ammo--;weaponModes[currentWeapon].ammo=ammo;hud();const weaponUI=document.querySelector('#weapon-ui');weaponUI.classList.add('flash');setTimeout(()=>weaponUI.classList.remove('flash'),90);recoil=Math.min(.13,recoil+.075);muzzle.visible=true;muzzleLight.intensity=3.5;flashUntil=performance.now()+55;ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets.filter(t=>t.alive).flatMap(t=>t.g.children),false);if(hits.length){const obj=hits[0].object,t=targets.find(t=>t.g===obj.parent);if(t){t.alive=false;t.g.visible=false;score+=100;message.textContent='+100';setTimeout(()=>{message.textContent=''},400);hud();setTimeout(()=>{t.alive=true;t.g.visible=true;t.g.position.x=t.baseX},1200)}}}
 function setLook(dx,dy){yaw-=dx*.003;pitch-=dy*.003;pitch=Math.max(-1.15,Math.min(1.15,pitch));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Space')shoot()});document.addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
@@ -82,7 +89,7 @@ let moveVec={x:0,y:0};const stick=document.querySelector('#move'),dot=document.q
 stick.addEventListener('pointerdown',e=>{moveTouch=e.pointerId;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(moveTouch!==e.pointerId)return;const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,55/(len||1));moveVec={x:dx*k/55,y:dy*k/55};dot.style.transform=`translate(${moveVec.x*38}px,${moveVec.y*38}px)`});function endMove(){moveTouch=null;moveVec={x:0,y:0};dot.style.transform=''}stick.addEventListener('pointerup',endMove);stick.addEventListener('pointercancel',endMove);
 let lookTouch=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.35){lookTouch=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookTouch){setLook(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookTouch)lookTouch=null});
 let fireTimer=null;
-function startFire(e){e.preventDefault();if(fireTimer!==null)return;shoot();fireTimer=setInterval(shoot,145)}
+function startFire(e){e.preventDefault();if(fireTimer!==null)return;shoot();fireTimer=setInterval(shoot,weaponModes[currentWeapon].delay)}
 function stopFire(){if(fireTimer!==null){clearInterval(fireTimer);fireTimer=null}}
 const fireButton=document.querySelector('#fire');
 fireButton.addEventListener('pointerdown',startFire);
@@ -91,7 +98,8 @@ fireButton.addEventListener('pointercancel',stopFire);
 fireButton.addEventListener('lostpointercapture',stopFire);
 window.addEventListener('blur',stopFire);
 document.querySelector('#reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+document.querySelector('#rifle').addEventListener('click',()=>selectWeapon('rifle'));document.querySelector('#pistol').addEventListener('click',()=>selectWeapon('pistol'));
 document.querySelector('#go').onclick=()=>{started=true;document.querySelector('#start').style.display='none';hud();};
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-14,Math.min(14,camera.position.x));camera.position.z=Math.max(-27,Math.min(10,camera.position.z));for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;recoil=Math.max(0,recoil-dt*.42);weapon.position.z=-.58+recoil;weapon.rotation.x=-recoil*1.8;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}renderer.render(scene,camera)}loop();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){roundLeft=Math.max(0,60-clock.elapsedTime);document.querySelector('#round').textContent='ТРЕНИРОВКА · '+String(Math.floor(roundLeft/60)).padStart(2,'0')+':'+String(Math.floor(roundLeft%60)).padStart(2,'0');let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-14,Math.min(14,camera.position.x));camera.position.z=Math.max(-27,Math.min(10,camera.position.z));for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;recoil=Math.max(0,recoil-dt*.42);weapon.position.z=-.58+recoil;weapon.rotation.x=-recoil*1.8;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
