@@ -30,37 +30,62 @@ button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:
 #weapon-ui .sight{position:absolute;right:52%;bottom:61%;width:18%;height:13%;border:4px solid #26323b;border-bottom:0;border-radius:5px 5px 0 0}
 #weapon-ui.flash{filter:drop-shadow(0 0 16px #ffb52e);transform:translateY(7px) rotate(-2deg)}
 #weapon-ui.flash:after{content:"";position:absolute;right:76%;bottom:49%;width:38px;height:38px;background:#ffe17a;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%);filter:drop-shadow(0 0 12px #ff9e22)}
-#weapon-select{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:6;pointer-events:auto}
-#weapon-select button{padding:10px 14px;font-size:12px;background:#26333d;color:#eef4f7;border:1px solid #ffffff55;min-width:76px}
+#weapon-select{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:20;pointer-events:auto}
+#weapon-select button{padding:10px 14px;font-size:12px;background:#26333d;color:#eef4f7;border:1px solid #ffffff55;min-width:82px;box-shadow:0 3px 12px #0008}
 #weapon-select button.active{background:#d6ff3f;color:#17200a;border-color:#d6ff3f}
-#round{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:4;background:#101820cc;border:1px solid #ffffff30;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;pointer-events:none}
-@media(pointer:coarse){#weapon-ui{display:block}#weapon-select{bottom:14px;left:50%;transform:translateX(-50%)}#weapon-select button{padding:9px 11px;min-width:70px}}
+#round{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:20;background:#101820ed;border:1px solid #d6ff3f88;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:900;letter-spacing:.5px;pointer-events:none;min-width:145px;text-align:center}
+@media(pointer:coarse){#weapon-ui{display:none}#weapon-select{bottom:14px}#weapon-select button{padding:10px 12px;min-width:82px}}
 
 @media(pointer:coarse){#mobile{display:block}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div></div><div id="cross"></div><div id="message"></div><div id="round">ТРЕНИРОВКА · 01:00</div><div id="weapon-ui"><div class="stock"></div><div class="barrel"></div><div class="grip"></div><div class="sight"></div></div></div>
-<div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div><div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div></div>
+<div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div></div><div id="cross"></div><div id="message"></div><div id="round">ВРЕМЯ 01:00</div><div id="weapon-ui"><div class="stock"></div><div class="barrel"></div><div class="grip"></div><div class="sight"></div></div></div>
+<div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
+<div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div>
 <div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Первый мобильный прототип. Тренировочная площадка, вид от первого лица, стрельба по движущимся мишеням.</p><p><b>Управление:</b> слева — движение, справа — обзор, кнопка «ОГОНЬ» — выстрел, R — перезарядка.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const host=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb5c5);scene.fog=new THREE.Fog(0x9eb5c5,28,90);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(0,1.7,8);
-const weapon=new THREE.Group();
-const weaponMat=new THREE.MeshStandardMaterial({color:0x26323b,metalness:.72,roughness:.32});
-const gripMat=new THREE.MeshStandardMaterial({color:0x111820,roughness:.8});
-function weaponPart(geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);weapon.add(m);return m}
-weaponPart(new THREE.BoxGeometry(.19,.17,.48),weaponMat,0,0,0);
-weaponPart(new THREE.BoxGeometry(.13,.12,.43),gripMat,0,-.015,-.36);
-weaponPart(new THREE.CylinderGeometry(.045,.045,.42,12),weaponMat,0,.015,-.62).rotation.x=Math.PI/2;
-weaponPart(new THREE.BoxGeometry(.12,.22,.15),gripMat,0,-.17,.08).rotation.x=-.22;
-weaponPart(new THREE.BoxGeometry(.2,.045,.12),weaponMat,0,.105,-.08);
-const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xffdf70}));
-muzzle.position.set(0,.015,-.86);muzzle.visible=false;weapon.add(muzzle);
+const weapon=new THREE.Group();const rifleModel=new THREE.Group(),pistolModel=new THREE.Group();weapon.add(rifleModel,pistolModel);
+const metal=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.78,roughness:.27});
+const darkMetal=new THREE.MeshStandardMaterial({color:0x111820,metalness:.55,roughness:.4});
+const polymer=new THREE.MeshStandardMaterial({color:0x242b2e,roughness:.82});
+const detail=new THREE.MeshStandardMaterial({color:0x78838a,metalness:.7,roughness:.3});
+function part(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;parent.add(m);return m}
+// Detailed low-poly rifle: receiver, handguard, barrel, stock, grip, magazine, rails and sights.
+part(rifleModel,new THREE.BoxGeometry(.23,.19,.53),metal,0,0,-.04);
+part(rifleModel,new THREE.BoxGeometry(.19,.14,.42),polymer,0,-.005,.39);
+part(rifleModel,new THREE.BoxGeometry(.18,.16,.34),polymer,0,.005,.72);
+part(rifleModel,new THREE.BoxGeometry(.21,.17,.48),darkMetal,0,-.01,.99);
+part(rifleModel,new THREE.BoxGeometry(.19,.2,.13),metal,0,0,-.34);
+part(rifleModel,new THREE.BoxGeometry(.17,.28,.18),polymer,0,-.21,.02,-.18);
+part(rifleModel,new THREE.BoxGeometry(.14,.28,.18),darkMetal,0,-.23,-.12,-.12);
+part(rifleModel,new THREE.CylinderGeometry(.047,.047,.75,12),metal,0,.015,-.57,Math.PI/2);
+part(rifleModel,new THREE.CylinderGeometry(.055,.055,.12,12),darkMetal,0,.015,-.98,Math.PI/2);
+part(rifleModel,new THREE.BoxGeometry(.13,.3,.2),darkMetal,0,-.23,-.02,-.1);
+part(rifleModel,new THREE.BoxGeometry(.12,.22,.13),polymer,0,.13,-.08);
+part(rifleModel,new THREE.BoxGeometry(.08,.07,.29),detail,0,.15,-.48);
+part(rifleModel,new THREE.BoxGeometry(.06,.13,.06),darkMetal,0,.22,-.62);
+part(rifleModel,new THREE.BoxGeometry(.06,.1,.07),darkMetal,0,.18,.55);
+part(rifleModel,new THREE.BoxGeometry(.14,.06,.24),darkMetal,0,-.14,-.38);
+for(let i=0;i<5;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,.09,-.55);
+for(let i=0;i<4;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,-.07,-.55);
+// Compact pistol with slide, frame, trigger guard and magazine.
+part(pistolModel,new THREE.BoxGeometry(.19,.14,.52),metal,0,.04,-.22);
+part(pistolModel,new THREE.BoxGeometry(.16,.1,.39),detail,0,.13,-.25);
+part(pistolModel,new THREE.BoxGeometry(.15,.25,.19),polymer,0,-.12,.02,-.22);
+part(pistolModel,new THREE.BoxGeometry(.12,.12,.17),darkMetal,0,-.27,.04,-.2);
+part(pistolModel,new THREE.CylinderGeometry(.035,.035,.23,10),darkMetal,0,.035,-.58,Math.PI/2);
+part(pistolModel,new THREE.BoxGeometry(.07,.08,.08),detail,0,.15,-.48);
+part(pistolModel,new THREE.TorusGeometry(.075,.012,6,12,Math.PI),detail,0,-.05,-.05,Math.PI/2);
+pistolModel.visible=false;rifleModel.visible=true;
+const muzzle=new THREE.Mesh(new THREE.ConeGeometry(.075,.18,8),new THREE.MeshBasicMaterial({color:0xffdf70}));
+muzzle.rotation.x=-Math.PI/2;muzzle.position.set(0,.015,-.99);muzzle.visible=false;weapon.add(muzzle);
 const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy(muzzle.position);weapon.add(muzzleLight);
-weapon.position.set(.32,-.28,-.58);camera.add(weapon);scene.add(camera);
+weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);camera.add(weapon);scene.add(camera);
 let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,8);sun.castShadow=true;scene.add(sun);
@@ -76,7 +101,7 @@ for(let i=0;i<6;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THR
 let score=0,ammo=30,reserve=120,reloading=false,fireHeld=false,started=false,yaw=0,pitch=0,keys={};
 const weaponModes={rifle:{mag:30,ammo:30,reserve:120,delay:145},pistol:{mag:12,ammo:12,reserve:48,delay:260}};
 let currentWeapon='rifle',roundLeft=60,roundStartedAt=0;
-function selectWeapon(name){if(reloading||!weaponModes[name]||name===currentWeapon)return;weaponModes[currentWeapon].ammo=ammo;weaponModes[currentWeapon].reserve=reserve;currentWeapon=name;const w=weaponModes[name];ammo=w.ammo;reserve=w.reserve;document.querySelector('#rifle').classList.toggle('active',name==='rifle');document.querySelector('#pistol').classList.toggle('active',name==='pistol');hud();}const stats=document.querySelector('#stats'),ammoEl=document.querySelector('#ammo'),message=document.querySelector('#message');
+function selectWeapon(name){if(reloading||!weaponModes[name]||name===currentWeapon)return;weaponModes[currentWeapon].ammo=ammo;weaponModes[currentWeapon].reserve=reserve;currentWeapon=name;rifleModel.visible=name==='rifle';pistolModel.visible=name==='pistol';const w=weaponModes[name];ammo=w.ammo;reserve=w.reserve;document.querySelector('#rifle').classList.toggle('active',name==='rifle');document.querySelector('#pistol').classList.toggle('active',name==='pistol');hud();}const stats=document.querySelector('#stats'),ammoEl=document.querySelector('#ammo'),message=document.querySelector('#message');
 function hud(){stats.textContent='Счёт '+score;ammoEl.textContent=ammo+' / '+reserve+' · '+(currentWeapon==='rifle'?'ВИНТОВКА':'ПИСТОЛЕТ')}
 function reload(){const mag=weaponModes[currentWeapon].mag;if(reloading||ammo===mag||reserve<=0)return;reloading=true;message.textContent='ПЕРЕЗАРЯДКА';setTimeout(()=>{let n=Math.min(mag-ammo,reserve);ammo+=n;reserve-=n;weaponModes[currentWeapon].ammo=ammo;weaponModes[currentWeapon].reserve=reserve;reloading=false;message.textContent='';hud()},950)}
 const ray=new THREE.Raycaster();
@@ -100,6 +125,6 @@ window.addEventListener('blur',stopFire);
 document.querySelector('#reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
 document.querySelector('#rifle').addEventListener('click',()=>selectWeapon('rifle'));document.querySelector('#pistol').addEventListener('click',()=>selectWeapon('pistol'));
 document.querySelector('#go').onclick=()=>{started=true;roundStartedAt=clock.elapsedTime;document.querySelector('#start').style.display='none';hud();};
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){roundLeft=Math.max(0,60-(clock.elapsedTime-roundStartedAt));document.querySelector('#round').textContent='ТРЕНИРОВКА · '+String(Math.floor(roundLeft/60)).padStart(2,'0')+':'+String(Math.floor(roundLeft%60)).padStart(2,'0');let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-14,Math.min(14,camera.position.x));camera.position.z=Math.max(-27,Math.min(10,camera.position.z));for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;recoil=Math.max(0,recoil-dt*.42);weapon.position.z=-.58+recoil;weapon.rotation.x=-recoil*1.8;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}renderer.render(scene,camera)}loop();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){roundLeft=Math.max(0,60-(clock.elapsedTime-roundStartedAt));document.querySelector('#round').textContent='ВРЕМЯ '+String(Math.floor(roundLeft/60)).padStart(2,'0')+':'+String(Math.floor(roundLeft%60)).padStart(2,'0');let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-14,Math.min(14,camera.position.x));camera.position.z=Math.max(-27,Math.min(10,camera.position.z));for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25;recoil=Math.max(0,recoil-dt*.42);weapon.position.z=-.62+recoil;weapon.rotation.x=-recoil*1.8;if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
