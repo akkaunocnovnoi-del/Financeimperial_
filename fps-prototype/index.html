@@ -125,6 +125,16 @@ part(rifleModel,new THREE.BoxGeometry(.08,.07,.29),detail,0,.15,-.48);
 part(rifleModel,new THREE.BoxGeometry(.06,.13,.06),darkMetal,0,.22,-.62);
 part(rifleModel,new THREE.BoxGeometry(.06,.1,.07),darkMetal,0,.18,.55);
 part(rifleModel,new THREE.BoxGeometry(.14,.06,.24),darkMetal,0,-.14,-.38);
+// Cosmetic weapon detailing: optic housing, glass, rail segments, textured grip and sling.
+part(rifleModel,new THREE.BoxGeometry(.13,.12,.19),darkMetal,0,.24,-.39);
+part(rifleModel,new THREE.BoxGeometry(.095,.075,.12),detail,0,.255,-.4);
+part(rifleModel,new THREE.BoxGeometry(.07,.035,.07),new THREE.MeshStandardMaterial({color:0x5c8790,metalness:.45,roughness:.18,emissive:0x10252b}),0,.26,-.47);
+part(rifleModel,new THREE.BoxGeometry(.24,.035,.42),darkMetal,0,.115,-.42);
+for(let i=0;i<6;i++)part(rifleModel,new THREE.BoxGeometry(.205,.018,.025),detail,0,.105,-.58+i*.055);
+for(let i=0;i<4;i++)part(rifleModel,new THREE.BoxGeometry(.145,.012,.025),detail,0,-.16,-.25+i*.045);
+part(rifleModel,new THREE.TorusGeometry(.105,.014,6,14,Math.PI*1.25),darkMetal,0,-.08,-.13,Math.PI/2);
+part(rifleModel,new THREE.BoxGeometry(.035,.22,.035),detail,-.105,-.01,.22,.08);
+part(rifleModel,new THREE.BoxGeometry(.035,.22,.035),detail,.105,-.01,.22,-.08);
 for(let i=0;i<5;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,.09,-.55);
 for(let i=0;i<4;i++)part(rifleModel,new THREE.BoxGeometry(.012,.012,.07),detail,-.105+i*.052,-.07,-.55);
 // Compact pistol with slide, frame, trigger guard and magazine.
@@ -135,18 +145,31 @@ part(pistolModel,new THREE.BoxGeometry(.12,.12,.17),darkMetal,0,-.27,.04,-.2);
 part(pistolModel,new THREE.CylinderGeometry(.035,.035,.23,10),darkMetal,0,.035,-.58,Math.PI/2);
 part(pistolModel,new THREE.BoxGeometry(.07,.08,.08),detail,0,.15,-.48);
 part(pistolModel,new THREE.TorusGeometry(.075,.012,6,12,Math.PI),detail,0,-.05,-.05,Math.PI/2);
+part(pistolModel,new THREE.BoxGeometry(.12,.035,.24),darkMetal,0,.205,-.25);
+part(pistolModel,new THREE.BoxGeometry(.055,.035,.13),detail,0,.23,-.27);
+part(pistolModel,new THREE.BoxGeometry(.045,.018,.055),new THREE.MeshStandardMaterial({color:0x638d98,metalness:.4,roughness:.2}),0,.24,-.31);
+for(let i=0;i<4;i++)part(pistolModel,new THREE.BoxGeometry(.13,.012,.025),detail,0,-.25,.075+i*.035);
 pistolModel.visible=false;rifleModel.visible=true;
 const muzzle=new THREE.Mesh(new THREE.ConeGeometry(.075,.18,8),new THREE.MeshBasicMaterial({color:0xffdf70}));
 muzzle.rotation.x=-Math.PI/2;muzzle.position.set(0,.015,-.99);muzzle.visible=false;weapon.add(muzzle);
 const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy(muzzle.position);weapon.add(muzzleLight);
 weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);
 // First-person arms and gloves, attached to the viewmodel so they follow the camera.
-const sleeveMat=new THREE.MeshStandardMaterial({color:0x26343b,roughness:.95});
-const gloveMat=new THREE.MeshStandardMaterial({color:0x171d20,roughness:.9});
-const armL=part(weapon,new THREE.CylinderGeometry(.075,.105,.52,9),sleeveMat,-.2,-.37,.08,-.9,0,.18);
-const armR=part(weapon,new THREE.CylinderGeometry(.075,.105,.48,9),sleeveMat,.29,-.39,.18,-.95,0,-.16);
-part(weapon,new THREE.SphereGeometry(.105,10,8),gloveMat,-.13,-.17,-.23);
-part(weapon,new THREE.SphereGeometry(.105,10,8),gloveMat,.23,-.19,-.12);
+const sleeveMat=new THREE.MeshStandardMaterial({color:0x343f3b,roughness:.96});
+const gloveMat=new THREE.MeshStandardMaterial({color:0x111719,roughness:.88});
+const cuffMat=new THREE.MeshStandardMaterial({color:0x56604d,roughness:.92});
+part(weapon,new THREE.CylinderGeometry(.095,.13,.55,10),sleeveMat,-.2,-.37,.08,-.9,0,.18);
+part(weapon,new THREE.CylinderGeometry(.095,.13,.51,10),sleeveMat,.29,-.39,.18,-.95,0,-.16);
+part(weapon,new THREE.CylinderGeometry(.102,.105,.12,10),cuffMat,-.2,-.19,-.02,-.9,0,.18);
+part(weapon,new THREE.CylinderGeometry(.102,.105,.12,10),cuffMat,.29,-.2,.06,-.95,0,-.16);
+part(weapon,new THREE.BoxGeometry(.16,.19,.09),gloveMat,-.13,-.17,-.23);
+part(weapon,new THREE.BoxGeometry(.17,.18,.1),gloveMat,.23,-.19,-.12);
+for(let f=0;f<4;f++){
+ part(weapon,new THREE.CapsuleGeometry(.022,.095,3,6),gloveMat,-.19+f*.035,-.245,-.29,.35,0,0);
+ part(weapon,new THREE.CapsuleGeometry(.022,.09,3,6),gloveMat,.17+f*.035,-.265,-.19,.3,0,0);
+}
+part(weapon,new THREE.BoxGeometry(.1,.07,.07),cuffMat,-.13,-.13,-.25);
+part(weapon,new THREE.BoxGeometry(.1,.07,.07),cuffMat,.23,-.15,-.14);
 camera.add(weapon);scene.add(camera);
 let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
@@ -263,7 +286,9 @@ solidBox(0,.09,7,4,.18,3,0x34434a);for(let i=-1;i<=1;i++){const mark=new THREE.M
 const targets=[];const colors=[0xd95c48,0xe2b84f,0x4b91c5,0x77aa70,0xb47bc4];
 const bots=[];const enemyProjectiles=[];let playerHP=100,lastBotDamage=0;
 const botBodyMat=new THREE.MeshStandardMaterial({map:metalTex,color:0xffffff,roughness:.88});
-const botVestMat=new THREE.MeshStandardMaterial({map:brickTex,color:0xffffff,roughness:.95});
+const camoTex=makeTexture('#4b5541',[['#26362c99',12,34],['#78805a88',9,92],['#303d34aa',14,151],['#8a795588',7,211]],210);
+camoTex.repeat.set(1.5,1.5);
+const botVestMat=new THREE.MeshStandardMaterial({map:camoTex,color:0xffffff,roughness:.98});
 const botDarkMat=new THREE.MeshStandardMaterial({color:0x18232a,roughness:.9});
 const botSkinMat=new THREE.MeshStandardMaterial({color:0x6d6256,roughness:.92});
 const botRoutes=[
@@ -297,7 +322,12 @@ function makeBot(x,z,phase,route){
   const boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.42),strapMat);boot.position.set(side*.2,.08,-.055);g.add(boot);
  }
  const belt=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.46),strapMat);belt.position.y=.76;g.add(belt);
+ const mask=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.25),new THREE.MeshStandardMaterial({color:0x202a2b,roughness:.98}));mask.position.set(0,1.59,-.13);g.add(mask);
  const visor=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.045),new THREE.MeshStandardMaterial({color:0x172b32,metalness:.65,roughness:.22,emissive:0x10232b}));visor.position.set(0,1.78,-.245);g.add(visor);
+ const teamPatch=new THREE.Mesh(new THREE.BoxGeometry(.075,.16,.025),new THREE.MeshStandardMaterial({color:colors[phase%colors.length],roughness:.8,emissive:colors[phase%colors.length],emissiveIntensity:.08}));teamPatch.position.set(-.405,1.38,-.045);g.add(teamPatch);
+ const radio=new THREE.Mesh(new THREE.BoxGeometry(.14,.22,.12),botDarkMat);radio.position.set(.3,1.35,.2);g.add(radio);
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.28,5),botDarkMat);antenna.position.set(.32,1.58,.2);g.add(antenna);
+ const kneePadMat=new THREE.MeshStandardMaterial({color:0x303b37,metalness:.08,roughness:.92});
  const gun=new THREE.Group();gun.position.set(.16,1.18,-.34);g.add(gun);
  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.56),new THREE.MeshStandardMaterial({color:0x26343b,metalness:.65,roughness:.35}));receiver.position.set(0,0,-.12);gun.add(receiver);
  const handguard=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,.43),botBodyMat);handguard.position.set(0,.015,-.48);gun.add(handguard);
