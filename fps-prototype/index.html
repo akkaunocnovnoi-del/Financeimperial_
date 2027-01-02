@@ -417,7 +417,7 @@ for(const x of [-14.05,14.05]){
 // Drain channels and maintenance plates break up the large flat ground plane.
 const groundDetailMat=new THREE.MeshStandardMaterial({color:0x454d43,roughness:1});
 const plateMat=new THREE.MeshStandardMaterial({color:0x59615a,roughness:.88,metalness:.12});
-for(const x of [-7.2,7.2]){
+for(const x of [-5.4,5.4]){
  detailBox(x,.018,-18.2,.72,.035,5.8,groundDetailMat);
  for(let z=-20.4;z<-15.7;z+=.42)detailBox(x,.04,z,.52,.025,.055,detailMats.trim);
  detailBox(x,.035,-24,.9,.045,.72,plateMat);
