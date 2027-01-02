@@ -137,6 +137,9 @@ building(-10,-19,false);building(10,-19,true);
 // Distinct low cover with visible wood/steel framing, placed in front of the buildings.
 function crate(x,z,s=1,steel=false){const tex=steel?metalTex:brickTex;addCollider(x,z,s,s);texturedBox(x,s*.55,z,s,s*1.1,s,tex);for(const side of [-1,1]){solidBox(x+side*s*.32,s*.55,z+s*.51,.07,s*1.05,.08,steel?0x202a30:0x4c392c);solidBox(x+side*s*.32,s*.55,z-s*.51,.07,s*1.05,.08,steel?0x202a30:0x4c392c)}solidBox(x,s*.55,z,s*.92,.07,s*.92,steel?0x65737a:0x5c4635)}
 crate(-6,-6,1.7);crate(-9,-10,1.35);crate(6,-6,1.7);crate(9,-10,1.35,true);crate(0,-23,1.5,true);
+// Waist-high tactical cover blocks with clear collision footprints.
+function coverWall(x,z,w=3.2){addCollider(x,z,w,.72);texturedBox(x,.62,z,w,1.24,.72,brickTex);for(let i=-1;i<=1;i++)solidBox(x+i*w*.28,.63,z-.39,.09,1.22,.08,0x51402f);solidBox(x,.09,z,w+.18,.18,.9,0x343b3c)}
+coverWall(-3.2,-4.2,3.2);coverWall(3.2,-4.2,3.2);
 // Lane markings and warning borders.
 const paint=new THREE.MeshStandardMaterial({color:0xe0d5a5,roughness:1});
 for(let i=0;i<12;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,1.15),paint);stripe.position.set(-5.5+i,-.0,-12);scene.add(stripe)}
@@ -153,7 +156,9 @@ const botSkinMat=new THREE.MeshStandardMaterial({color:0x9b735c,roughness:.9});
 const botRoutes=[
  [{x:-4,z:-12},{x:-5,z:-15},{x:-3,z:-17},{x:-1,z:-16},{x:-2,z:-11},{x:-4,z:-9}],
  [{x:0,z:-13},{x:2,z:-15},{x:4,z:-14},{x:5,z:-11},{x:3,z:-8},{x:0,z:-9}],
- [{x:4,z:-12},{x:5,z:-15},{x:7,z:-16},{x:7,z:-12},{x:5,z:-9},{x:3,z:-10}]
+ [{x:4,z:-12},{x:5,z:-15},{x:7,z:-16},{x:7,z:-12},{x:5,z:-9},{x:3,z:-10}],
+ [{x:-7,z:-12},{x:-7,z:-15},{x:-5,z:-17},{x:-3,z:-16},{x:-4,z:-12},{x:-6,z:-9}],
+ [{x:7,z:-12},{x:7,z:-15},{x:5,z:-17},{x:3,z:-16},{x:4,z:-12},{x:6,z:-9}]
 ];
 function makeBot(x,z,phase,route){
  const g=new THREE.Group();
@@ -178,7 +183,7 @@ function makeBot(x,z,phase,route){
  g.position.set(x,0,z);scene.add(g);
  bots.push({g,gun,muzzle,light,bar,barBack,limbs,baseX:x,baseZ:z,phase,route,routeIndex:0,alive:true,nextShot:1.5+phase*.5,hp:100,flash:0,walk:0});
 }
-makeBot(-4,-12,0,botRoutes[0]);makeBot(0,-13,1,botRoutes[1]);makeBot(4,-12,2,botRoutes[2]);
+makeBot(-4,-12,0,botRoutes[0]);makeBot(0,-13,1,botRoutes[1]);makeBot(4,-12,2,botRoutes[2]);makeBot(-7,-12,3,botRoutes[3]);makeBot(7,-12,4,botRoutes[4]);
 function updateHealth(){const el=document.querySelector('#health');el.textContent='HP '+Math.max(0,Math.ceil(playerHP));el.classList.toggle('low',playerHP<30)}
 function clearLine(a,b){const dx=b.x-a.x,dz=b.z-a.z,dist=Math.hypot(dx,dz),steps=Math.ceil(dist/.22);for(let i=1;i<steps;i++){const k=i/steps;if(blocked(a.x+dx*k,a.z+dz*k,.12))return false}return true}
 function damagePlayer(amount){const now=performance.now()/1000;if(now-lastBotDamage<.42||!started)return;lastBotDamage=now;playerHP=Math.max(0,playerHP-amount);updateHealth();message.textContent='ПОПАДАНИЕ!';message.style.color='#ff625d';setTimeout(()=>{if(message.textContent==='ПОПАДАНИЕ!'){message.textContent='';message.style.color=''}},350);if(playerHP<=0)endRound(true)}
