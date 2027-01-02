@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hasteg Tactical — Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151b;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}
+.panel{background:#101820cc;border:1px solid #ffffff24;border-radius:10px;padding:9px 12px;font-weight:700;text-shadow:0 1px 3px #000}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
+#message{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:20px;font-weight:800;text-shadow:0 2px 5px #000}
+#start{position:fixed;inset:0;background:linear-gradient(#0b121bd9,#0b121bf2);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+.card{max-width:440px;background:#17222e;border:1px solid #ffffff24;border-radius:18px;padding:25px;box-shadow:0 15px 50px #0008}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:1px}p{color:#c3ccd5;line-height:1.45}
+button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:900;font-size:16px;padding:14px 22px}
+#mobile{position:fixed;inset:0;pointer-events:none;display:none}
+.stick{position:absolute;bottom:26px;width:118px;height:118px;border-radius:50%;background:#ffffff1a;border:2px solid #ffffff55;pointer-events:auto}
+#move{left:22px}#lookhint{position:absolute;right:18px;bottom:26px;color:#ffffff99;font-size:11px}
+#fire,#reload{position:absolute;right:24px;pointer-events:auto;border-radius:50%;display:grid;place-items:center;background:#d6ff3fdd;color:#14200a;font-weight:900}
+#fire{bottom:165px;width:68px;height:68px}#reload{bottom:88px;width:48px;height:48px;font-size:12px}
+#stickdot{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:#ffffff88}
+@media(pointer:coarse){#mobile{display:block}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div></div><div id="cross"></div><div id="message"></div></div>
+<div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
+<div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Первый мобильный прототип. Тренировочная площадка, вид от первого лица, стрельба по движущимся мишеням.</p><p><b>Управление:</b> слева — движение, справа — обзор, кнопка «ОГОНЬ» — выстрел, R — перезарядка.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb5c5);scene.fog=new THREE.Fog(0x9eb5c5,28,90);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(0,1.7,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,8);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x596b57));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(100,50,0x87947e,0x71806b);grid.position.y=.015;scene.add(grid);
+function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+for(let i=-1;i<=1;i++){box(i*8,2,-18,5,4,1,0x6d7e87);box(i*8,1.5,-8,3,3,1,0x9a8b70)}
+box(0,1.4,-28,32,2.8,1,0x68747a);box(-16,1.4,-14,1,2.8,28,0x68747a);box(16,1.4,-14,1,2.8,28,0x68747a);
+for(let i=0;i<9;i++){box(-12+i*3,0.6,-23,1.1,1.2,.7,0x8c9a9e)}
+const targets=[];const colors=[0xd95c48,0xe2b84f,0x4b91c5,0x77aa70,0xb47bc4];
+for(let i=0;i<6;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,1.15,12),mat(colors[i%colors.length]));body.position.y=.85;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),mat(0xd8b18e));head.position.y=1.65;g.add(head);g.position.set(-10+i*4,0,-18-(i%2)*4);scene.add(g);targets.push({g,baseX:g.position.x,phase:i*1.3,alive:true})}
+let score=0,ammo=30,reserve=120,reloading=false,fireHeld=false,started=false,yaw=0,pitch=0,keys={};const stats=document.querySelector('#stats'),ammoEl=document.querySelector('#ammo'),message=document.querySelector('#message');
+function hud(){stats.textContent='Счёт '+score;ammoEl.textContent=ammo+' / '+reserve}
+function reload(){if(reloading||ammo===30||reserve<=0)return;reloading=true;message.textContent='ПЕРЕЗАРЯДКА';setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;reloading=false;message.textContent='';hud()},950)}
+const ray=new THREE.Raycaster();
+function shoot(){if(!started||reloading)return;if(ammo<=0){reload();return}ammo--;hud();ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects(targets.filter(t=>t.alive).flatMap(t=>t.g.children),false);if(hits.length){const obj=hits[0].object,t=targets.find(t=>t.g===obj.parent);if(t){t.alive=false;t.g.visible=false;score+=100;message.textContent='+100';setTimeout(()=>{message.textContent=''},400);hud();setTimeout(()=>{t.alive=true;t.g.visible=true;t.g.position.x=t.baseX},1200)}}}
+function setLook(dx,dy){yaw-=dx*.003;pitch-=dy*.003;pitch=Math.max(-1.15,Math.min(1.15,pitch));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Space')shoot()});document.addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement)setLook(e.movementX,e.movementY)});
+let moveVec={x:0,y:0};const stick=document.querySelector('#move'),dot=document.querySelector('#stickdot');let moveTouch=null;
+stick.addEventListener('pointerdown',e=>{moveTouch=e.pointerId;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(moveTouch!==e.pointerId)return;const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,55/(len||1));moveVec={x:dx*k/55,y:dy*k/55};dot.style.transform=`translate(${moveVec.x*38}px,${moveVec.y*38}px)`});function endMove(){moveTouch=null;moveVec={x:0,y:0};dot.style.transform=''}stick.addEventListener('pointerup',endMove);stick.addEventListener('pointercancel',endMove);
+let lookTouch=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.35){lookTouch=e.pointerId;lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookTouch){setLook(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookTouch)lookTouch=null});
+document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});document.querySelector('#reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+document.querySelector('#go').onclick=()=>{started=true;document.querySelector('#start').style.display='none';hud();};
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveVec.y, s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveVec.x;const len=Math.hypot(f,s)||1;f/=len;s/=len;const speed=5.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-14,Math.min(14,camera.position.x));camera.position.z=Math.max(-27,Math.min(10,camera.position.z));for(const t of targets)if(t.alive)t.g.position.x=t.baseX+Math.sin(clock.elapsedTime*1.2+t.phase)*1.25}renderer.render(scene,camera)}loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
