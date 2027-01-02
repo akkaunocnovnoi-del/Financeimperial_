@@ -352,6 +352,81 @@ for(const side of [-1,1]){
 }
 }
 building(-10,-19,false);building(10,-19,true);
+
+/* Architectural detail pass: facade trim, utility hardware and roof equipment. */
+const detailMats={
+ trim:new THREE.MeshStandardMaterial({color:0x27343a,roughness:.82,metalness:.18}),
+ edge:new THREE.MeshStandardMaterial({color:0x9a9b88,roughness:.9}),
+ glass:new THREE.MeshStandardMaterial({color:0x38515b,roughness:.28,metalness:.25,emissive:0x172b32,emissiveIntensity:.18}),
+ warning:new THREE.MeshStandardMaterial({color:0xc18a36,roughness:.78}),
+ vent:new THREE.MeshStandardMaterial({color:0x59666a,roughness:.75,metalness:.35}),
+ dark:new THREE.MeshStandardMaterial({color:0x151f24,roughness:.94})
+};
+function detailBox(x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m
+}
+function facadeUpgrade(x,z,brick){
+ const face=z+3.12;
+ // Continuous lintel, corner guards and base course.
+ detailBox(x,3.72,face,7.08,.12,.12,detailMats.trim);
+ detailBox(x, .18,face,7.02,.22,.14,detailMats.trim);
+ for(const side of [-1,1]){
+  detailBox(x+side*3.42,2,face,.12,3.85,.16,detailMats.edge);
+  // Drain pipe on the outer side wall.
+  detailBox(x+side*3.58,2.0,z-.2,.10,3.8,.10,detailMats.trim);
+  for(let y of [.42,3.55])detailBox(x+side*3.58,y,z-.2,.22,.10,.18,detailMats.warning);
+ }
+ // Deep window sills, upper brows and security grilles.
+ for(const wx of [x-2.15,x+2.15]){
+  detailBox(wx,1.82,face+.08,1.68,.12,.22,detailMats.trim);
+  detailBox(wx,3.08,face+.06,1.72,.10,.18,detailMats.trim);
+  for(let k=-2;k<=2;k++)detailBox(wx+k*.22,2.45,face+.12,.035,.92,.035,detailMats.trim);
+ }
+ // Entrance canopy, step and small industrial sign.
+ detailBox(x,2.34,face+.36,2.05,.12,.72,detailMats.trim);
+ detailBox(x,2.25,face+.73,1.72,.07,.08,detailMats.warning);
+ detailBox(x, .08,face+.42,1.72,.16,.72,detailMats.edge);
+ detailBox(x,3.42,face+.12,1.38,.26,.08,detailMats.dark);
+ detailBox(x,3.42,face+.17,1.18,.08,.035,detailMats.warning);
+ // Small wall vents on both sides of the entrance.
+ for(const vx of [x-1.05,x+1.05]){
+  detailBox(vx,3.55,face+.08,.62,.34,.12,detailMats.vent);
+  for(let k=-2;k<=2;k++)detailBox(vx,3.55+k*.045,face+.16,.5,.018,.025,detailMats.dark);
+ }
+ // Roof access hatch and paired ventilation units.
+ detailBox(x,4.23,z,1.25,.12,1.0,detailMats.trim);
+ for(const side of [-1,1]){
+  detailBox(x+side*1.95,4.48,z-.55,1.0,.48,.78,detailMats.vent);
+  detailBox(x+side*1.95,4.74,z-.55,1.12,.08,.9,detailMats.trim);
+  for(let k=-2;k<=2;k++)detailBox(x+side*1.95+k*.14,4.47,z-.12,.035,.28,.04,detailMats.dark);
+ }
+ // A compact rooftop warning beacon.
+ const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.10,.14,.18,8),new THREE.MeshStandardMaterial({color:0xd45c42,emissive:0x6d2115,emissiveIntensity:.45,roughness:.45}));
+ beacon.position.set(x-2.8,4.36,z-2.1);scene.add(beacon);
+}
+facadeUpgrade(-10,-19,false);
+facadeUpgrade(10,-19,true);
+// Utility cabinets and cable conduits beside the buildings.
+for(const x of [-14.05,14.05]){
+ detailBox(x,.82,-19,.42,1.5,.72,detailMats.vent);
+ detailBox(x,.82,-18.61,.30,1.25,.035,detailMats.dark);
+ for(let y=.35;y<1.5;y+=.22)detailBox(x,y,-18.56,.23,.025,.025,detailMats.edge);
+ detailBox(x,.14,-19,.58,.12,.9,detailMats.trim);
+}
+// Drain channels and maintenance plates break up the large flat ground plane.
+const groundDetailMat=new THREE.MeshStandardMaterial({color:0x454d43,roughness:1});
+const plateMat=new THREE.MeshStandardMaterial({color:0x59615a,roughness:.88,metalness:.12});
+for(const x of [-7.2,7.2]){
+ detailBox(x,.018,-18.2,.72,.035,5.8,groundDetailMat);
+ for(let z=-20.4;z<-15.7;z+=.42)detailBox(x,.04,z,.52,.025,.055,detailMats.trim);
+ detailBox(x,.035,-24,.9,.045,.72,plateMat);
+ for(let dx of [-.32,.32])for(let dz of [-.23,.23]){
+  const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.025,8),detailMats.trim);
+  bolt.position.set(x+dx,.07,-24+dz);scene.add(bolt);
+ }
+}
+
 // Extended outer sector: wider firing lanes, service yards and distant cover.
 container(-20,-35,5.2,2.6);container(20,-35,5.2,2.6);
 container(-20,-13,4.8,2.4);container(20,-13,4.8,2.4);
