@@ -94,7 +94,15 @@ pistolModel.visible=false;rifleModel.visible=true;
 const muzzle=new THREE.Mesh(new THREE.ConeGeometry(.075,.18,8),new THREE.MeshBasicMaterial({color:0xffdf70}));
 muzzle.rotation.x=-Math.PI/2;muzzle.position.set(0,.015,-.99);muzzle.visible=false;weapon.add(muzzle);
 const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy(muzzle.position);weapon.add(muzzleLight);
-weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);camera.add(weapon);scene.add(camera);
+weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);
+// First-person arms and gloves, attached to the viewmodel so they follow the camera.
+const sleeveMat=new THREE.MeshStandardMaterial({color:0x26343b,roughness:.95});
+const gloveMat=new THREE.MeshStandardMaterial({color:0x171d20,roughness:.9});
+const armL=part(weapon,new THREE.CylinderGeometry(.075,.105,.52,9),sleeveMat,-.2,-.37,.08,-.9,0,.18);
+const armR=part(weapon,new THREE.CylinderGeometry(.075,.105,.48,9),sleeveMat,.29,-.39,.18,-.95,0,-.16);
+part(weapon,new THREE.SphereGeometry(.105,10,8),gloveMat,-.13,-.17,-.23);
+part(weapon,new THREE.SphereGeometry(.105,10,8),gloveMat,.23,-.19,-.12);
+camera.add(weapon);scene.add(camera);
 let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,1.85));const fillLight=new THREE.DirectionalLight(0xa6c8e8,.65);fillLight.position.set(12,9,-18);scene.add(fillLight);const sun=new THREE.DirectionalLight(0xfff0d2,2.25);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
