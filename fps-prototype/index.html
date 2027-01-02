@@ -454,9 +454,9 @@ const moving=Math.min(1,Math.hypot(f,s));
 const stride=clock.elapsedTime*10;
 camera.position.y=1.7+Math.abs(Math.sin(stride))*.035*moving;
 weapon.position.x=.34+Math.sin(stride)*.022*moving;
-weapon.position.y=-.31+Math.abs(Math.sin(stride))*.025*moving-(reloading?.09:0);
-weapon.position.z=-.62+recoil+(reloading?.06:0);
-weapon.rotation.x=-recoil*1.8+Math.sin(stride)*.018*moving+(reloading?.28:0);
-weapon.rotation.z=Math.sin(stride*.5)*.012*moving+(reloading?-.13:0);if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}}renderer.render(scene,camera)}loop();
+weapon.position.y=-.31+Math.abs(Math.sin(stride))*.025*moving-(reloading ? .09 : 0);
+weapon.position.z=-.62+recoil+(reloading ? .06 : 0);
+weapon.rotation.x=-recoil*1.8+Math.sin(stride)*.018*moving+(reloading ? .28 : 0);
+weapon.rotation.z=Math.sin(stride*.5)*.012*moving+(reloading ? -.13 : 0);if(performance.now()>flashUntil){muzzle.visible=false;muzzleLight.intensity=0}}}renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
