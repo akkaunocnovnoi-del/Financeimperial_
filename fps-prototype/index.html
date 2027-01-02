@@ -44,12 +44,57 @@ button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:
 @media(pointer:coarse){#weapon-ui{display:none}#weapon-select{bottom:14px}#weapon-select button{padding:10px 12px;min-width:82px}}
 
 @media(pointer:coarse){#mobile{display:block}}
+
+/* VISUAL PASS 25 — tactical interface */
+:root{--lime:#c8f05a;--panel:rgba(9,17,23,.82);--line:rgba(205,232,245,.19);--muted:#9eacb6}
+body{font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.15px}
+.top{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;align-items:flex-start;gap:7px;z-index:6}
+.panel{position:relative;background:linear-gradient(145deg,rgba(17,29,38,.94),rgba(7,14,20,.86));border:1px solid var(--line);border-radius:8px;padding:9px 11px;box-shadow:0 7px 22px #0005,inset 0 1px #ffffff0b;backdrop-filter:blur(10px);font-size:clamp(10px,2.4vw,13px);letter-spacing:.7px}
+.top>.panel:first-child{color:var(--lime);font-size:10px;letter-spacing:1.15px;max-width:35%;line-height:1.35}
+#stats{color:#eaf1f4;font-variant-numeric:tabular-nums}
+#ammo{color:#fff;font-size:clamp(11px,2.8vw,15px);border-bottom:2px solid var(--lime);font-variant-numeric:tabular-nums}
+#health{color:var(--lime);min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+#health.low{color:#ff625d;border-color:#ff625d;animation:healthPulse .8s infinite alternate}
+@keyframes healthPulse{to{box-shadow:0 0 16px #ff625d55}}
+#hpbar{position:fixed;top:58px;left:10px;width:min(31vw,150px);height:5px;border-radius:8px;background:#081017bd;border:1px solid #ffffff25;overflow:hidden;z-index:7;pointer-events:none}
+#hpfill{height:100%;width:100%;background:linear-gradient(90deg,#7da83c,var(--lime));box-shadow:0 0 9px #c8f05a88;transition:width .18s,background .18s}
+#cross{width:24px;height:24px;filter:drop-shadow(0 1px 3px #000);opacity:.94}
+#cross:before{width:2px;height:22px;left:11px;top:1px}
+#cross:after{height:2px;width:22px;left:1px;top:11px}
+#cross.hit:before,#cross.hit:after{background:#d6ff3f!important;box-shadow:0 0 7px 3px #d6ff3f!important}
+#message{top:19%;padding:8px 15px;border:1px solid #ffffff24;border-radius:7px;background:#08121bd9;font-size:clamp(13px,3vw,18px);letter-spacing:1.2px}
+#round{top:66px;background:linear-gradient(120deg,#0b151deF,#1a2931ef);border:1px solid #c8f05a88;border-radius:7px;padding:8px 13px;color:#eaf2f4;font-size:12px;letter-spacing:1.4px;box-shadow:0 5px 20px #0005}
+#minimap-wrap{top:112px;right:10px;width:clamp(112px,28vw,154px);height:clamp(112px,28vw,154px);border:1px solid #c8f05a77;background:linear-gradient(145deg,#101d25ed,#071017eF);box-shadow:0 8px 26px #0007;backdrop-filter:blur(7px)}
+#map-label{color:var(--lime);font-size:8px;letter-spacing:1.25px}
+#start{background:radial-gradient(ellipse at 50% 20%,#263d4b 0%,#101b25 48%,#05090e 100%);backdrop-filter:blur(9px)}
+.card{position:relative;overflow:hidden;width:min(92vw,490px);padding:clamp(21px,5vw,32px);border-radius:15px;border:1px solid #c8f05a66;background:linear-gradient(145deg,#1b2b35f7,#0b141df7 72%);box-shadow:0 24px 80px #000b,inset 0 1px #ffffff12}
+.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--lime),transparent)}
+.card:after{content:"FIELD OPERATIONS // TRAINING DIVISION";display:block;margin-top:17px;color:#71838d;font-size:9px;letter-spacing:1.7px}
+.card h1{font-size:clamp(27px,7vw,39px);letter-spacing:2px;text-shadow:0 0 22px #c8f05a25}
+.card p{color:#b7c5cd;font-size:13px;line-height:1.55}
+.card .feature{gap:9px;margin:20px 0}
+.card .feature div{position:relative;background:linear-gradient(135deg,#ffffff0d,#ffffff04);border:1px solid #ffffff18;border-radius:8px;padding:12px 10px 11px 13px;color:#aebdc5;line-height:1.35}
+.card .feature b{font-size:10px;letter-spacing:1.3px;color:var(--lime)}
+.card button{min-height:51px;border-radius:7px;background:linear-gradient(135deg,#d9ff76,#a8d83f);box-shadow:0 6px 22px #a8d83f2b,inset 0 1px #ffffff8a;letter-spacing:1px;font-size:13px}
+#mobile{z-index:8}
+.stick{bottom:max(24px,env(safe-area-inset-bottom));width:124px;height:124px;border:1px solid #d9e7ed55;background:radial-gradient(circle,#dceaf018 0 35%,#dceaf009 36% 100%);box-shadow:inset 0 0 22px #0005,0 8px 25px #0005;backdrop-filter:blur(3px)}
+#move{left:18px}
+#stickdot{left:39px;top:39px;width:44px;height:44px;border:1px solid #ffffff8c;background:linear-gradient(145deg,#e7f2f5a8,#8fa2ad88);box-shadow:0 3px 12px #0008,inset 0 1px #fff8}
+#fire{right:20px;bottom:max(166px,calc(env(safe-area-inset-bottom) + 145px));width:72px;height:72px;border:2px solid #efffb1;background:radial-gradient(circle at 35% 25%,#e7ff9a,#9dc83c 72%);box-shadow:0 5px 20px #0008,0 0 18px #c8f05a30,inset 0 2px #fff9;color:#15200a;font-size:12px;letter-spacing:1px}
+#fire:active{transform:scale(.94);filter:brightness(1.15)}
+#reload{right:31px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 68px));width:49px;height:49px;border:1px solid #ffffff75;background:linear-gradient(145deg,#344650,#14222b);box-shadow:0 5px 15px #0008;color:#e8f0f3;font-size:11px;letter-spacing:.8px}
+#lookhint{right:15px;bottom:max(27px,env(safe-area-inset-bottom));padding:5px 8px;border-radius:5px;background:#08121a9c;color:#c1cdd2;font-size:9px;letter-spacing:.5px}
+#weapon-select{bottom:max(12px,env(safe-area-inset-bottom));gap:6px;z-index:21}
+#weapon-select button{border-radius:6px;padding:9px 12px;min-width:88px;background:linear-gradient(145deg,#263943,#111c24);border:1px solid #ffffff32;color:#c6d1d6;font-size:10px;letter-spacing:.8px;box-shadow:0 5px 15px #0006}
+#weapon-select button.active{background:linear-gradient(135deg,#d9ff76,#a8d83f);color:#15200a;border-color:#e4ff9a;box-shadow:0 0 16px #c8f05a35}
+@media(max-width:390px){.top{gap:4px}.panel{padding:7px 7px}.top>.panel:first-child{font-size:8px}#minimap-wrap{top:105px}#round{top:58px}}
+@media(pointer:coarse){#weapon-ui{display:none}#weapon-select{bottom:max(12px,env(safe-area-inset-bottom))}#weapon-select button{padding:9px 10px;min-width:80px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="hud"><div class="top"><div class="panel">HASTEG TACTICAL · TRAINING</div><div class="panel" id="stats">Счёт 0</div><div class="panel" id="ammo">30 / 120</div><div class="panel" id="health">HP 100</div></div><div id="cross"></div><div id="message"></div><div id="round">ВРЕМЯ 01:00</div><div id="weapon-ui"><div class="stock"></div><div class="barrel"></div><div class="grip"></div><div class="sight"></div></div></div>
-<div id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas><div id="map-label">ТАКТИЧЕСКАЯ КАРТА</div></div>
+<div id="hpbar"><div id="hpfill"></div></div><div id="minimap-wrap"><canvas id="minimap" width="180" height="180"></canvas><div id="map-label">ТАКТИЧЕСКАЯ КАРТА</div></div>
 <div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
 <div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div>
 <div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Тактический полигон. Противники патрулируют сектор, ищут линию обзора и открывают ответный огонь. Используй укрытия и следи за здоровьем.</p><div class="feature"><div><b>БОЙ</b>5 противников с маршрутами и оружием</div><div><b>ПОЛИГОН</b>Здания, ящики и укрытия</div><div><b>УПРАВЛЕНИЕ</b>Слева движение, справа обзор</div><div><b>ЦЕЛЬ</b>Набрать очки за попадания</div></div><p><b>Подсказка:</b> зажимай «ОГОНЬ» для очереди, R — перезарядка, кнопки снизу — смена оружия.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
@@ -220,7 +265,7 @@ const bots=[];const enemyProjectiles=[];let playerHP=100,lastBotDamage=0;
 const botBodyMat=new THREE.MeshStandardMaterial({map:metalTex,color:0xffffff,roughness:.88});
 const botVestMat=new THREE.MeshStandardMaterial({map:brickTex,color:0xffffff,roughness:.95});
 const botDarkMat=new THREE.MeshStandardMaterial({color:0x18232a,roughness:.9});
-const botSkinMat=new THREE.MeshStandardMaterial({color:0x9b735c,roughness:.9});
+const botSkinMat=new THREE.MeshStandardMaterial({color:0x6d6256,roughness:.92});
 const botRoutes=[
  [{x:-4,z:-11},{x:-5.2,z:-13},{x:-4.4,z:-15},{x:-2.8,z:-14},{x:-2.2,z:-11},{x:-3,z:-9}],
  [{x:0,z:-12},{x:1.8,z:-14},{x:2.4,z:-15},{x:1,z:-16},{x:-.8,z:-14},{x:-1.2,z:-10}],
@@ -239,6 +284,20 @@ function makeBot(x,z,phase,route){
   const arm=new THREE.Mesh(new THREE.BoxGeometry(.19,.62,.22),botBodyMat);arm.position.set(side*.38,1.19,-.25);arm.rotation.x=-.78;arm.rotation.z=side*.22;g.add(arm);
   const glove=new THREE.Mesh(new THREE.SphereGeometry(.115,8,7),botDarkMat);glove.position.set(side*.31,1.02,-.58);g.add(glove);
  }
+ // Additional field gear: shoulder plates, chest rig, radio pack and magazine pouches.
+ const shoulderMat=new THREE.MeshStandardMaterial({color:0x34434a,metalness:.18,roughness:.88});
+ const strapMat=new THREE.MeshStandardMaterial({color:0x182329,roughness:.95});
+ const pouchMat=new THREE.MeshStandardMaterial({color:0x4a5140,roughness:.98});
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.72,.24),strapMat);pack.position.set(0,1.18,.29);g.add(pack);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.61,.55,.055),shoulderMat);chest.position.set(0,1.13,-.238);g.add(chest);
+ for(const side of [-1,1]){
+  const pad=new THREE.Mesh(new THREE.BoxGeometry(.29,.2,.34),shoulderMat);pad.position.set(side*.39,1.55,-.015);pad.rotation.z=side*.12;g.add(pad);
+  const pouch=new THREE.Mesh(new THREE.BoxGeometry(.19,.2,.105),pouchMat);pouch.position.set(side*.19,.84,-.29);g.add(pouch);
+  const knee=new THREE.Mesh(new THREE.BoxGeometry(.25,.2,.32),shoulderMat);knee.position.set(side*.2,.39,-.035);g.add(knee);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.42),strapMat);boot.position.set(side*.2,.08,-.055);g.add(boot);
+ }
+ const belt=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.46),strapMat);belt.position.y=.76;g.add(belt);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.045),new THREE.MeshStandardMaterial({color:0x172b32,metalness:.65,roughness:.22,emissive:0x10232b}));visor.position.set(0,1.78,-.245);g.add(visor);
  const gun=new THREE.Group();gun.position.set(.16,1.18,-.34);g.add(gun);
  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.56),new THREE.MeshStandardMaterial({color:0x26343b,metalness:.65,roughness:.35}));receiver.position.set(0,0,-.12);gun.add(receiver);
  const handguard=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,.43),botBodyMat);handguard.position.set(0,.015,-.48);gun.add(handguard);
@@ -255,7 +314,7 @@ function makeBot(x,z,phase,route){
  bots.push({g,gun,muzzle,light,bar,barBack,limbs,baseX:x,baseZ:z,phase,route,routeIndex:0,alive:true,nextShot:1.5+phase*.5,hp:100,flash:0,walk:0});
 }
 makeBot(-4,-12,0,botRoutes[0]);makeBot(0,-13,1,botRoutes[1]);makeBot(4,-12,2,botRoutes[2]);makeBot(-7,-12,3,botRoutes[3]);makeBot(7,-12,4,botRoutes[4]);
-function updateHealth(){const el=document.querySelector('#health');el.textContent='HP '+Math.max(0,Math.ceil(playerHP));el.classList.toggle('low',playerHP<30)}
+function updateHealth(){const el=document.querySelector('#health');el.textContent='HP '+Math.max(0,Math.ceil(playerHP));el.classList.toggle('low',playerHP<30);const fill=document.querySelector('#hpfill');if(fill){fill.style.width=Math.max(0,playerHP)+'%';fill.style.background=playerHP<30?'linear-gradient(90deg,#9d3434,#ff625d)':'linear-gradient(90deg,#7da83c,#c8f05a)'}}
 function clearLine(a,b){const dx=b.x-a.x,dz=b.z-a.z;for(const c of colliders){const minX=c.minX-.14,maxX=c.maxX+.14,minZ=c.minZ-.14,maxZ=c.maxZ+.14;let lo=0,hi=1;for(const [p,d,min,max] of [[a.x,dx,minX,maxX],[a.z,dz,minZ,maxZ]]){if(Math.abs(d)<1e-8){if(p<min||p>max){lo=2;break}}else{let t1=(min-p)/d,t2=(max-p)/d;if(t1>t2){const q=t1;t1=t2;t2=q}lo=Math.max(lo,t1);hi=Math.min(hi,t2);if(lo>hi)break}}if(lo<=hi&&hi>=0&&lo<.999)return false}return true}
 function damagePlayer(amount){const now=performance.now()/1000;if(now-lastBotDamage<.12||!started)return;lastBotDamage=now;playerHP=Math.max(0,playerHP-amount);updateHealth();message.textContent='ПОПАДАНИЕ!';message.style.color='#ff625d';setTimeout(()=>{if(message.textContent==='ПОПАДАНИЕ!'){message.textContent='';message.style.color=''}},350);if(playerHP<=0)endRound(true)}
 function botFire(b){
