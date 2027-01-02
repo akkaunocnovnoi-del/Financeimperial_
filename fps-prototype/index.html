@@ -97,7 +97,7 @@ const muzzleLight=new THREE.PointLight(0xffb347,0,2.2);muzzleLight.position.copy
 weapon.position.set(.34,-.31,-.62);weapon.scale.set(1.35,1.35,1.35);camera.add(weapon);scene.add(camera);
 let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,1.65));const sun=new THREE.DirectionalLight(0xfff0d2,2.25);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59634a,1.85));const fillLight=new THREE.DirectionalLight(0xa6c8e8,.65);fillLight.position.set(12,9,-18);scene.add(fillLight);const sun=new THREE.DirectionalLight(0xfff0d2,2.25);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const groundTex=makeTexture('#626b58',[['#89907144',2,44],['#39453755',2,128],['#89907133',1,204]],180);groundTex.repeat.set(8,8);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -140,6 +140,21 @@ crate(-6,-6,1.7);crate(-9,-10,1.35);crate(6,-6,1.7);crate(9,-10,1.35,true);crate
 // Waist-high tactical cover blocks with clear collision footprints.
 function coverWall(x,z,w=3.2){addCollider(x,z,w,.72);texturedBox(x,.62,z,w,1.24,.72,brickTex);for(let i=-1;i<=1;i++)solidBox(x+i*w*.28,.63,z-.39,.09,1.22,.08,0x51402f);solidBox(x,.09,z,w+.18,.18,.9,0x343b3c)}
 coverWall(-3.2,-4.2,3.2);coverWall(3.2,-4.2,3.2);
+// Environmental dressing: perimeter trees, drums, sandbag nests, lamps and service barriers.
+const foliageMat=new THREE.MeshStandardMaterial({color:0x344b36,roughness:1});
+const barkMat=new THREE.MeshStandardMaterial({color:0x594637,roughness:1});
+function tree(x,z,scale=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*scale,.2*scale,1.8*scale,7),barkMat);trunk.position.set(x,.9*scale,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.16)*scale,1.8*scale,7),foliageMat);crown.position.set(x,(2.0+i*.62)*scale,z);crown.castShadow=true;scene.add(crown)}addCollider(x,z,.65*scale,.65*scale)}
+function drum(x,z,steel=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.9,14),new THREE.MeshStandardMaterial({map:steel?metalTex:brickTex,color:0xffffff,metalness:steel?.55:.05,roughness:.72}));m.position.set(x,.45,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);for(const y of [.2,.7]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.385,.035,6,14),new THREE.MeshStandardMaterial({color:steel?0x182329:0x3e3029,metalness:.45}));ring.rotation.x=Math.PI/2;ring.position.set(x,y,z);scene.add(ring)}addCollider(x,z,.8,.8)}
+function sandbag(x,z,count=4){for(let i=0;i<count;i++){const bag=new THREE.Mesh(new THREE.BoxGeometry(.72,.38,.42),new THREE.MeshStandardMaterial({color:i%2?0x8c8061:0x777456,roughness:1}));bag.position.set(x+(i-(count-1)/2)*.62,.2,z);bag.rotation.y=(i%2?-.05:.05);bag.castShadow=true;scene.add(bag)}addCollider(x,z,count*.62+.65,.55)}
+function lamp(x,z){const pole=solidBox(x,2.1,z,.12,4.2,.12,0x263238,.55);const arm=solidBox(x+.42,4.12,z,.85,.1,.1,0x263238,.55);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.3),new THREE.MeshStandardMaterial({color:0xf5d58a,emissive:0x8d5b22,emissiveIntensity:.7}));bulb.position.set(x+.78,4.02,z);scene.add(bulb);const light=new THREE.PointLight(0xffd49a,.65,9);light.position.set(x+.78,3.8,z);scene.add(light)}
+for(const p of [[-13,1,1],[13,1,1],[-13,-24,.9],[13,-24,.9],[-13,-14,.8],[13,-14,.8]])tree(p[0],p[1],p[2]);
+drum(-11,-5);drum(11,-5,true);drum(-12,-20,true);drum(12,-20);
+sandbag(-5.4,-5.7,4);sandbag(5.4,-5.7,4);sandbag(-8.1,-15,3);sandbag(8.1,-15,3);
+lamp(-12,-8);lamp(12,-8);
+// A low perimeter maintenance fence and warning posts add depth to the yard.
+for(let x=-13;x<=13;x+=2.6){solidBox(x,1.05,-27.8,.08,2.1,.08,0x38464a);solidBox(x,1.05,-.2,.08,2.1,.08,0x38464a)}
+solidBox(0,1.9,-27.8,27, .08,.08,0x58666a);solidBox(0,.95,-27.8,27,.08,.08,0x58666a);
+for(let i=0;i<7;i++){const post=solidBox(-12+i*4,.55,-2.1,.22,1.1,.22,0xc28b3c);solidBox(-12+i*4,1.13,-2.1,.34,.1,.34,0x303b40)}
 // Lane markings and warning borders.
 const paint=new THREE.MeshStandardMaterial({color:0xe0d5a5,roughness:1});
 for(let i=0;i<12;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,1.15),paint);stripe.position.set(-5.5+i,-.0,-12);scene.add(stripe)}
@@ -168,7 +183,8 @@ function makeBot(x,z,phase,route){
  const limbs=[];
  for(const side of [-1,1]){
   const leg=new THREE.Mesh(new THREE.BoxGeometry(.27,.72,.3),botDarkMat);leg.position.set(side*.2,.36,0);g.add(leg);limbs.push(leg);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.23),botBodyMat);arm.position.set(side*.51,1.12,-.03);arm.rotation.z=side*.16;g.add(arm);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.19,.62,.22),botBodyMat);arm.position.set(side*.38,1.19,-.25);arm.rotation.x=-.78;arm.rotation.z=side*.22;g.add(arm);
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.115,8,7),botDarkMat);glove.position.set(side*.31,1.02,-.58);g.add(glove);
  }
  const gun=new THREE.Group();gun.position.set(.16,1.18,-.34);g.add(gun);
  const receiver=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.56),new THREE.MeshStandardMaterial({color:0x26343b,metalness:.65,roughness:.35}));receiver.position.set(0,0,-.12);gun.add(receiver);
