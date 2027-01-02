@@ -45,8 +45,9 @@ button{border:0;border-radius:12px;background:#d6ff3f;color:#17200a;font-weight:
 <div id="mobile"><div class="stick" id="move"><div id="stickdot"></div></div><div id="fire">ОГОНЬ</div><div id="reload">R</div><div id="lookhint">Веди пальцем справа, чтобы смотреть</div></div>
 <div id="weapon-select"><button id="rifle" class="active">ВИНТОВКА</button><button id="pistol">ПИСТОЛЕТ</button></div>
 <div id="start"><div class="card"><h1>HASTEG TACTICAL</h1><p>Первый мобильный прототип. Тренировочная площадка, вид от первого лица, стрельба по движущимся мишеням.</p><p><b>Управление:</b> слева — движение, справа — обзор, кнопка «ОГОНЬ» — выстрел, R — перезарядка.</p><button id="go">НАЧАТЬ ТРЕНИРОВКУ</button></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js" onerror="document.querySelector('#start .card p').textContent='Не удалось загрузить игровой движок. Проверьте подключение к интернету и обновите страницу.'"></script>
+<script>
+window.addEventListener("error",e=>{const p=document.querySelector("#start .card p");if(p&&e.message)p.textContent="Ошибка запуска: "+e.message});
 const host=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb5c5);scene.fog=new THREE.Fog(0x9eb5c5,28,90);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(0,1.7,8);
 const weapon=new THREE.Group();const rifleModel=new THREE.Group(),pistolModel=new THREE.Group();weapon.add(rifleModel,pistolModel);
