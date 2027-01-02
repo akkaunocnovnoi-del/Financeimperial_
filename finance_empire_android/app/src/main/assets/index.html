@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Моя финансовая империя</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f12;--panel:#151c20;--gold:#e4b84b;--green:#50d49a;--muted:#91a0a5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a1d,#080b0d);color:#f3f5f4;font:15px system-ui,Arial}
+header{padding:18px 16px 12px;background:#11191c;border-bottom:1px solid #293438;position:sticky;top:0;z-index:3}
+h1{font-size:20px;margin:0;color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{padding:14px 14px 90px;max-width:680px;margin:auto}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{background:var(--panel);border:1px solid #263237;border-radius:14px;padding:13px;margin:9px 0}
+.stat b{display:block;font-size:19px;color:var(--green);margin-top:5px}.muted{color:var(--muted);font-size:12px}
+h2{font-size:17px;margin:18px 2px 8px;color:var(--gold)}
+button{border:0;border-radius:10px;padding:10px 12px;background:#b88b2f;color:#101416;font-weight:700;margin:4px 3px 2px 0}
+button.secondary{background:#26363a;color:#e9f0ee}button:disabled{opacity:.4}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow:auto;background:#11191c;border-top:1px solid #293438;z-index:5}
+nav button{flex:1;min-width:60px;margin:0;border-radius:0;padding:13px 5px;background:transparent;color:#aab8bb;font-size:11px}
+nav button.active{color:var(--gold);background:#1b282b}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center}.item strong{display:block}.item small{color:var(--muted)}
+.pill{display:inline-block;color:var(--green);font-size:11px;border:1px solid #32664f;border-radius:20px;padding:3px 7px}
+#toast{position:fixed;top:75px;left:12px;right:12px;background:#263a34;padding:11px;border-radius:10px;display:none;z-index:9}
+</style></head><body>
+<header><h1>МОЯ ФИНАНСОВАЯ ИМПЕРИЯ</h1><div class="sub">Построй капитал с нуля · офлайн-режим</div></header>
+<div id="toast"></div><main id="app"></main><nav id="nav"></nav>
+<script>
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU')+' ₽';
+const jobs=[['Курьер',1800,0],['Продавец',2600,1],['Водитель',3900,2],['Электрик',5600,3],['Инженер',8500,4],['Программист',12000,5],['Руководитель',18000,6],['Предприниматель',26000,7]];
+const businesses=[['Маленький магазин',25000,850],['Кафе',65000,2100],['Автомойка',120000,4200],['Ресторан',280000,9500],['Автосалон',650000,21000],['Строительная компания',1300000,48000],['Завод',3500000,125000],['IT-компания',5000000,190000],['Банк',12000000,420000]];
+const homes=[['Комната',35000,250],['Студия',90000,700],['Квартира',220000,1700],['Дом',650000,5200],['Особняк',2500000,19000],['Коммерческое помещение',900000,8500]];
+const cars=[['Эконом-класс',45000,180],['Седан',180000,500],['Бизнес-класс',650000,1300],['Премиум',1800000,3500],['Суперкар',6500000,11000]];
+let s=JSON.parse(localStorage.empireSave||'null')||{cash:10000,job:0,biz:[],home:[],car:[],deposit:0,debt:0,day:1,xp:0,level:1,earned:0,spent:0,invest:0};
+let tab='Главная';
+function save(){localStorage.empireSave=JSON.stringify(s)}
+function toast(t){let e=document.querySelector('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1900)}
+function buy(cost,fn){if(s.cash<cost){toast('Не хватает денег');return} s.cash-=cost;s.spent+=cost;fn();save();render()}
+function earn(n){s.cash+=n;s.earned+=n;s.xp+=Math.max(1,Math.floor(n/1000));s.level=1+Math.floor(s.xp/20);save();render()}
+function total(){return s.cash+s.deposit+s.biz.reduce((a,x)=>a+x.v,0)+s.home.reduce((a,x)=>a+x.v,0)+s.car.reduce((a,x)=>a+x.v,0)-s.debt}
+function row(name,desc,action,label,disabled=false){return `<div class="card item"><div><strong>${name}</strong><small>${desc}</small></div><button ${disabled?'disabled':''} onclick="${action}">${label}</button></div>`}
+function render(){
+document.querySelector('#nav').innerHTML=['Главная','Работа','Бизнес','Жильё','Авто','Банк','Статы'].map(x=>`<button class="${tab===x?'active':''}" onclick="tab='${x}';render()">${x}</button>`).join('');
+let h=`<div class="stats"><div class="card stat"><span class="muted">Деньги</span><b>${fmt(s.cash)}</b></div><div class="card stat"><span class="muted">Капитал</span><b>${fmt(total())}</b></div><div class="card stat"><span class="muted">Уровень</span><b>${s.level}</b></div><div class="card stat"><span class="muted">Игровой день</span><b>${s.day}</b></div></div>`;
+if(tab==='Главная'){let income=s.biz.reduce((a,x)=>a+x.inc*x.lv,0)+s.home.reduce((a,x)=>a+x.inc*x.lv,0);h+=`<h2>Твоя империя</h2><div class="card">Пассивный доход за день: <b style="color:var(--green)">${fmt(income)}</b><p class="muted">Работай, покупай активы и развивай бизнес. Доход начисляется при переходе игрового дня.</p><button onclick="nextDay()">Завершить день</button><button class="secondary" onclick="earn(jobs[s.job][1])">Получить зарплату</button></div><h2>Быстрые действия</h2><button class="secondary" onclick="tab='Работа';render()">Выбрать работу</button><button class="secondary" onclick="tab='Бизнес';render()">Открыть бизнес</button>`}
+if(tab==='Работа'){h+='<h2>Карьера</h2>'+jobs.map((j,i)=>row(j[0],`Зарплата за смену: ${fmt(j[1])} · Требуемый уровень: ${j[2]+1}`,`setJob(${i})`,s.job===i?'Выбрано':'Устроиться',s.level<j[2]+1)).join('')+'<div class="card muted">Нажми «Получить зарплату» на главной, чтобы получить оплату за смену.</div>'}
+if(tab==='Бизнес'){h+='<h2>Покупка бизнеса</h2>'+businesses.map((b,i)=>row(b[0],`Цена: ${fmt(b[1])} · Доход/день: ${fmt(b[2])}`,`buyBiz(${i})`,'Купить')).join('')+'<h2>Твои предприятия</h2>'+s.biz.map((b,i)=>row(b.name,`Уровень ${b.lv} · Доход/день ${fmt(b.inc*b.lv)}`,`upgradeBiz(${i})`,'Улучшить')).join('')}
+if(tab==='Жильё'){h+='<h2>Недвижимость</h2>'+homes.map((b,i)=>row(b[0],`Цена: ${fmt(b[1])} · Аренда/день: ${fmt(b[2])}`,`buyHome(${i})`,'Купить')).join('')+'<h2>Твои объекты</h2>'+s.home.map((b,i)=>row(b.name,`Уровень ${b.lv} · Аренда/день ${fmt(b.inc*b.lv)}`,`upgradeHome(${i})`,'Улучшить')).join('')}
+if(tab==='Авто'){h+='<h2>Автосалон</h2>'+cars.map((b,i)=>row(b[0],`Цена: ${fmt(b[1])} · Расходы/день: ${fmt(b[2])}`,`buyCar(${i})`,'Купить')).join('')+'<h2>Твой гараж</h2>'+s.car.map((b,i)=>row(b.name,`Ежедневные расходы: ${fmt(b.cost)}`,`sellCar(${i})`,'Продать')).join('')}
+if(tab==='Банк'){h+=`<h2>Банк</h2><div class="card">На вкладе: <b>${fmt(s.deposit)}</b><br><span class="muted">Процент начисляется каждый игровой день.</span><p><button onclick="deposit(10000)">Вложить 10 000 ₽</button><button class="secondary" onclick="withdraw()">Снять вклад</button></p></div><div class="card">Кредит: <b>${fmt(s.debt)}</b><p class="muted">Условный игровой кредит под 5% за игровой день.</p><button onclick="loan()">Взять 20 000 ₽</button><button class="secondary" onclick="repay()">Погасить 10 000 ₽</button></div><div class="card">Инвестиции — рискованный игровой актив<p><button onclick="invest()">Инвестировать 5 000 ₽</button></p></div>`}
+if(tab==='Статы'){h+=`<h2>Статистика</h2><div class="card">Всего заработано: <b>${fmt(s.earned)}</b><br>Всего потрачено: <b>${fmt(s.spent)}</b><br>Бизнесов: <b>${s.biz.length}</b><br>Объектов недвижимости: <b>${s.home.length}</b><br>Автомобилей: <b>${s.car.length}</b><br>Долг: <b>${fmt(s.debt)}</b></div><button class="secondary" onclick="if(confirm('Сбросить весь прогресс?')){localStorage.removeItem('empireSave');location.reload()}">Сбросить игру</button>`}
+document.querySelector('#app').innerHTML=h;save()
+}
+function setJob(i){if(s.level<jobs[i][2]+1)return;s.job=i;toast('Работа выбрана');render()}
+function buyBiz(i){let b=businesses[i];buy(b[1],()=>s.biz.push({name:b[0],v:b[1],inc:b[2],lv:1}))}
+function buyHome(i){let b=homes[i];buy(b[1],()=>s.home.push({name:b[0],v:b[1],inc:b[2],lv:1}))}
+function upgradeBiz(i){let b=s.biz[i],c=Math.floor(b.v*.65*b.lv);buy(c,()=>{b.lv++;b.v+=c})}
+function upgradeHome(i){let b=s.home[i],c=Math.floor(b.v*.5*b.lv);buy(c,()=>{b.lv++;b.v+=c})}
+function buyCar(i){let b=cars[i];buy(b[1],()=>s.car.push({name:b[0],v:b[1],cost:b[2]}))}
+function sellCar(i){let b=s.car[i];s.cash+=Math.floor(b.v*.75);s.car.splice(i,1);save();render()}
+function deposit(n){if(s.cash<n){toast('Не хватает денег');return}s.cash-=n;s.deposit+=n;save();render()}
+function withdraw(){s.cash+=s.deposit;s.deposit=0;save();render()}
+function loan(){s.cash+=20000;s.debt+=20000;save();render()}
+function repay(){let n=Math.min(10000,s.debt,s.cash);s.cash-=n;s.debt-=n;save();render()}
+function invest(){if(s.cash<5000){toast('Не хватает денег');return}buy(5000,()=>{let result=Math.random();let gain=result<.55?Math.floor(5000*(.7+Math.random()*.8)):Math.floor(5000*(.2+Math.random()*.5));s.cash+=gain;toast(gain>=5000?'Инвестиция принесла прибыль':'Инвестиция ушла в минус')})}
+function nextDay(){let inc=s.biz.reduce((a,x)=>a+x.inc*x.lv,0)+s.home.reduce((a,x)=>a+x.inc*x.lv,0);let costs=s.car.reduce((a,x)=>a+x.cost,0);let interest=Math.floor(s.deposit*.01);let debtFee=Math.ceil(s.debt*.05);let net=inc+interest-costs-debtFee;s.cash+=net;s.earned+=Math.max(0,inc+interest);s.spent+=costs+debtFee;s.deposit+=interest;s.debt+=debtFee;s.day++;let events=['Обычный день.','Спрос вырос: дополнительный доход 1 500 ₽.','Непредвиденные расходы: 800 ₽.','Удачная сделка: дополнительный доход 2 000 ₽.'];let e=Math.floor(Math.random()*events.length);if(e===1||e===3){let v=e===1?1500:2000;s.cash+=v;s.earned+=v}else if(e===2){s.cash=Math.max(0,s.cash-800);s.spent+=800}save();render();toast(events[e]+' Доход активов: '+fmt(net))}
+render();
+</script></body></html>
