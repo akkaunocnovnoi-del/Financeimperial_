@@ -99,6 +99,39 @@ html.damage-flash #hud:after{opacity:1}
 #weapon-select button{backdrop-filter:blur(8px);transition:transform .12s,background .12s}
 #weapon-select button:active,#fire:active,#reload:active{transform:scale(.94)}
 @media(max-width:420px){.top{gap:5px}.panel{padding:8px 8px}#round{top:68px}}
+
+/* VISUAL PASS 30 — compact mobile HUD */
+@media(pointer:coarse){
+ .top{top:max(6px,env(safe-area-inset-top));left:7px;right:7px;gap:4px;align-items:center}
+ .panel{padding:5px 7px;border-radius:7px;font-size:10px;box-shadow:0 3px 10px #0005;backdrop-filter:blur(7px)}
+ .top>.panel:first-child{display:none}
+ #stats{font-size:10px;min-width:52px;text-align:center}
+ #ammo{font-size:10px;min-width:108px;text-align:center;padding:6px 8px}
+ #health{font-size:10px;min-width:54px;padding:6px 7px}
+ #hpbar{top:43px;left:8px;width:104px;height:4px}
+ #round{top:49px;padding:5px 10px;font-size:11px;min-width:112px;border-radius:7px;background:#101820c9}
+ #minimap-wrap{top:8px;right:7px;width:92px;height:92px;padding:3px;border-radius:8px;opacity:.82}
+ #map-label{font-size:6px;left:5px;top:5px;letter-spacing:.5px}
+ .stick{width:88px;height:88px;bottom:15px;border-width:1px;background:#ffffff12}
+ #move{left:13px}
+ #stickdot{width:32px;height:32px;left:27px;top:27px}
+ #fire{right:13px;bottom:92px;width:56px;height:56px;font-size:11px;border:2px solid #e6ff9a;background:#c8f05ad9;box-shadow:0 3px 10px #0006}
+ #reload{right:18px;bottom:26px;width:36px;height:36px;font-size:10px;background:#15232dcc;color:#e8f0f3;border:1px solid #ffffff55;box-shadow:0 3px 10px #0006}
+ #lookhint{display:none}
+ #weapon-select{bottom:13px;left:50%;gap:4px}
+ #weapon-select button{padding:6px 9px;min-width:65px;font-size:9px;border-radius:7px;box-shadow:0 2px 7px #0005;background:#17232bcc}
+ #weapon-select button.active{background:#b6df50;color:#17200a}
+ #message{font-size:15px;top:18%}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ .top{right:108px}
+ #minimap-wrap{width:84px;height:84px}
+ #round{top:50px}
+ #fire{right:12px;bottom:75px;width:52px;height:52px}
+ #reload{right:19px;bottom:18px;width:32px;height:32px}
+ #move{left:12px;bottom:12px}
+ #weapon-select{bottom:10px}
+}
 </style>
 </head>
 <body>
@@ -201,21 +234,41 @@ let recoil=0,flashUntil=0;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x46513d,1.55));const fillLight=new THREE.DirectionalLight(0x9fc8e8,.8);fillLight.position.set(12,9,-18);scene.add(fillLight);const sun=new THREE.DirectionalLight(0xffe6bd,2.05);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.bias=-.00035;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const groundTex=makeTexture('#626b58',[['#89907144',2,44],['#39453755',2,128],['#89907133',1,204]],180);groundTex.repeat.set(8,8);
+function detailedSurface(base,kind,repeatX=1,repeatY=1){
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const c=cv.getContext('2d');c.fillStyle=base;c.fillRect(0,0,512,512);
+ let seed=kind==='ground'?731:kind==='concrete'?419:kind==='brick'?927:613;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<2300;i++){const x=rnd()*512,y=rnd()*512,r=kind==='ground'?1+rnd()*3:.5+rnd()*2.2;c.fillStyle=rnd()>.5?'#ffffff0c':'#00000018';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ if(kind==='ground'){
+  for(let i=0;i<180;i++){const x=rnd()*512,y=rnd()*512,r=2+rnd()*11;c.fillStyle=rnd()>.5?'#a2a08020':'#303a2b24';c.beginPath();c.ellipse(x,y,r,r*.45,rnd()*3,0,Math.PI*2);c.fill()}
+  for(let i=0;i<18;i++){const x=rnd()*512,y=rnd()*512;c.strokeStyle='#c2bd9250';c.lineWidth=1+rnd()*2;c.beginPath();c.moveTo(x,y);c.lineTo(x+8+rnd()*28,y-2+rnd()*5);c.stroke()}
+ }else if(kind==='brick'){
+  for(let row=0;row<8;row++){const y=row*64;c.strokeStyle='#302923aa';c.lineWidth=5;c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke();const offset=row%2?128:0;for(let x=offset;x<512;x+=256){c.strokeStyle='#30292399';c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+64);c.stroke();c.strokeStyle='#b38a6d55';c.lineWidth=2;c.strokeRect(x+5,y+5,246,54)}}
+ }else if(kind==='concrete'){
+  for(let i=0;i<24;i++){const x=rnd()*512,y=rnd()*512;c.fillStyle='#252d3020';c.beginPath();c.ellipse(x,y,8+rnd()*30,3+rnd()*8,rnd()*3,0,Math.PI*2);c.fill()}
+  for(let y=0;y<512;y+=128){c.strokeStyle='#252d3040';c.lineWidth=2;c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke()}
+ }else{
+  for(let y=0;y<512;y+=128){c.fillStyle='#111a2080';c.fillRect(0,y,512,3);c.fillStyle='#b8c2c533';c.fillRect(0,y+5,512,2)}
+  for(let x=0;x<512;x+=128){c.fillStyle='#10182066';c.fillRect(x,0,3,512);c.fillStyle='#c3cdd022';c.fillRect(x+5,0,2,512)}
+  for(let i=0;i<36;i++){const x=rnd()*512,y=rnd()*512;c.fillStyle='#d5dedb55';c.fillRect(x,y,3,3)}
+ }
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;return t
+}
+const groundTex=detailedSurface('#626b58','ground',8,8);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 // Solid, textured training yard. Procedural canvas textures keep the build self-contained.
 function makeTexture(base,lines,grit=90){const cv=document.createElement('canvas');cv.width=256;cv.height=256;const x=cv.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<grit;i++){const px=(i*73)%256,py=(i*131)%256;x.fillStyle=i%2?'#ffffff12':'#00000018';x.fillRect(px,py,2+(i%5),2+(i%4))}for(const l of lines){x.strokeStyle=l[0];x.lineWidth=l[1];x.beginPath();x.moveTo(0,l[2]);x.lineTo(256,l[2]);x.stroke()}const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
-const concreteTex=makeTexture('#777d7c',[['#565e5e55',2,62],['#a2a5a055',1,128],['#565e5e55',2,194]]);
-const brickTex=makeTexture('#805f50',[['#4d3e3855',3,50],['#4d3e3855',3,100],['#4d3e3855',3,150],['#4d3e3855',3,200]]);
-const metalTex=makeTexture('#46535a',[['#a5b0b455',3,35],['#18212877',2,90],['#a5b0b455',2,160],['#18212877',2,220]]);
+const concreteTex=detailedSurface('#777d7c','concrete',2,2);
+const brickTex=detailedSurface('#805f50','brick',2,2);
+const metalTex=detailedSurface('#46535a','metal',2,2);
 // Optional external texture assets; procedural textures remain as offline fallback.
 const assetLoader=new THREE.TextureLoader();
 function loadSurfaceAsset(url,target,repeatX=1,repeatY=1){
  assetLoader.load(url,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());target.image=t.image;target.needsUpdate=true},undefined,()=>{});
 }
-loadSurfaceAsset('https://threejs.org/examples/textures/terrain/grasslight-big.jpg',groundTex,8,8);
-loadSurfaceAsset('https://threejs.org/examples/textures/brick_diffuse.jpg',brickTex,2,2);
+// Detailed procedural ground texture is used consistently, including offline.
+// Detailed procedural brick texture is used consistently, including offline.
 function texturedBox(x,y,z,w,h,d,texture,color=0xffffff){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.92}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function solidBox(x,y,z,w,h,d,color,rough=.85){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.12}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 // Perimeter wall with a contrasting top cap.
