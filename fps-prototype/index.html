@@ -105,13 +105,23 @@ texturedBox(0,1.5,-29,32,3,1,concreteTex);solidBox(0,3.05,-29,32.4,.12,1.2,0x3c4
 texturedBox(-16,1.5,-14,1,3,30,concreteTex);texturedBox(16,1.5,-14,1,3,30,concreteTex);
 // Two complete industrial buildings with front facades, doors, windows and pitched-looking roof caps.
 function building(x,z,brick=false){const tex=brick?brickTex:concreteTex,wall=brick?0x9a7665:0x858d8d;
-texturedBox(x,2,z,7,4,6,tex,wall);solidBox(x,4.08,z,7.5,.22,6.5,0x303b42);
-solidBox(x,1.12,z+3.06,1.45,2.25,0x182127);solidBox(x,1.12,z+3.13,1.25,2.05,0x35434a);
-solidBox(x-2.15,2.45,z+3.12,1.45,1.05,0x202c32);solidBox(x+2.15,2.45,z+3.12,1.45,1.05,0x202c32);
-solidBox(x-2.15,2.45,z+3.2,1.22,.82,0x597784,.35);solidBox(x+2.15,2.45,z+3.2,1.22,.82,0x597784,.35);
-solidBox(x-2.15,2.45,z+3.28,.07,1.05,0x303b42);solidBox(x+2.15,2.45,z+3.28,.07,1.05,0x303b42);
+texturedBox(x,2,z,7,4,6,tex,wall);
+solidBox(x,4.08,z,7.5,.22,6.5,0x303b42);
+// Door: explicitly sized opaque frame and inset panel.
+solidBox(x,1.12,z+3.06,1.45,2.25,.14,0x182127);
+solidBox(x,1.12,z+3.15,1.22,2.02,.08,0x35434a);
+// Windows with dark frames and opaque blue-grey panes.
+for(const wx of [x-2.15,x+2.15]){
+ solidBox(wx,2.45,z+3.08,1.52,1.12,.16,0x202c32);
+ solidBox(wx,2.45,z+3.18,1.24,.84,.06,0x597784,.35);
+ solidBox(wx,2.45,z+3.22,.07,1.05,.07,0x303b42);
+ solidBox(wx,2.45,z+3.22,1.4,.07,.07,0x303b42);
+}
 solidBox(x,3.12,z+3.18,7.1,.16,.18,0x343e43);
-for(const side of [-1,1]){solidBox(x+side*3.58,2,z,.16,4,.16,0x414b50);solidBox(x+side*2.7,4.2,z,1.1,.18,6.1,0x303a40)}
+for(const side of [-1,1]){
+ solidBox(x+side*3.58,2,z,.16,4,.16,0x414b50);
+ solidBox(x+side*2.7,4.2,z,1.1,.18,6.1,0x303a40);
+}
 }
 building(-10,-19,false);building(10,-19,true);
 // Distinct low cover with visible wood/steel framing, placed in front of the buildings.
